@@ -124,7 +124,8 @@ async function snapshotNews() {
   const lines = (await res.text()).trim().split('\n').slice(1);
   const items = lines
     .map((line) => {
-      const cols = line.split(',').map((c) => c.trim().replace(/^"|"$/g, ''));
+      // 単純な split(',') だと本文の半角カンマで列がずれる
+      const cols = parseCSVLine(line);
       return { date: cols[0] || '', title: cols[1] || '', category: cols[2] || '' };
     })
     .filter((item) => item.date && item.title);
