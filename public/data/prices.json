@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-10-06T07:23:54.291Z",
+  "fetchedAt": "2026-11-30T13:16:15.209Z",
   "items": [
     {
       "category": "主力",
@@ -213,26 +213,6 @@
     },
     {
       "category": "その他",
-      "subcategory": "ステンレスB",
-      "price": "100",
-      "unit": "円/kg",
-      "note": "",
-      "direction": "",
-      "hidden": false,
-      "top": false
-    },
-    {
-      "category": "その他",
-      "subcategory": "アルミ ガラ",
-      "price": "130",
-      "unit": "円/kg",
-      "note": "",
-      "direction": "",
-      "hidden": false,
-      "top": false
-    },
-    {
-      "category": "その他",
       "subcategory": "アルミ タイヤA",
       "price": "2000",
       "unit": "円/kg",
@@ -353,16 +333,6 @@
     },
     {
       "category": "その他",
-      "subcategory": "アンテナ線",
-      "price": "50",
-      "unit": "円/kg",
-      "note": "",
-      "direction": "",
-      "hidden": false,
-      "top": false
-    },
-    {
-      "category": "その他",
       "subcategory": "自転車A",
       "price": "500",
       "unit": "円/個",
@@ -395,6 +365,36 @@
       "category": "その他",
       "subcategory": "ラジエーター",
       "price": "930",
+      "unit": "円/kg",
+      "note": "",
+      "direction": "",
+      "hidden": false,
+      "top": false
+    },
+    {
+      "category": "その他",
+      "subcategory": "ガラ携帯",
+      "price": "5000",
+      "unit": "円/kg",
+      "note": "",
+      "direction": "",
+      "hidden": false,
+      "top": false
+    },
+    {
+      "category": "その他",
+      "subcategory": "黒モーター",
+      "price": "1000",
+      "unit": "円/kg",
+      "note": "",
+      "direction": "",
+      "hidden": false,
+      "top": false
+    },
+    {
+      "category": "その他",
+      "subcategory": "メモリー",
+      "price": "5000",
       "unit": "円/kg",
       "note": "",
       "direction": "",
