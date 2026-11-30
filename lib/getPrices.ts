@@ -42,14 +42,22 @@ function parseCSV(text: string): PriceItem[] {
   const lines = text.trim().split('\n');
   if (lines.length < 2) return [];
 
-  // ヘッダー名で列位置を解決（列の追加・削除・並び替えに強い）
+  // ヘッダー名で列位置を解決（列の追加・削除・並び替えに強い）。
+  // 見出しは日本語に変えたが、英語のままのシートでも読めるよう両方を見る。
   const header = parseCSVLine(lines[0]).map((h) => h.trim());
-  const iCat = header.indexOf('category');
-  const iSub = header.indexOf('subcategory');
-  const iPrice = header.indexOf('price');
-  const iUnit = header.indexOf('unit');
-  const iNote = header.indexOf('note');
-  const iDir = header.indexOf('direction');
+  const find = (...names: string[]) => {
+    for (const name of names) {
+      const i = header.indexOf(name);
+      if (i >= 0) return i;
+    }
+    return -1;
+  };
+  const iCat = find('分類', 'category');
+  const iSub = find('品目名', 'subcategory');
+  const iPrice = find('買取価格', 'price');
+  const iUnit = find('単位', 'unit');
+  const iNote = find('備考', 'note');
+  const iDir = find('価格UPマーク', 'direction');
   const iHidden = header.findIndex((h) => h.includes('非表示'));
   const iTop = header.findIndex((h) => h.includes('トップ'));
   const get = (cols: string[], i: number) => (i >= 0 ? cols[i] || '' : '');
