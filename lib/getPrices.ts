@@ -7,11 +7,11 @@ export type PriceItem = {
   unit: string;
   note: string;
   direction: string;
-  /** G列「一覧非表示」が「非表示」のとき true（一覧・ページ・サイドバーから隠す） */
+  /** 「非表示にする」が「非表示」のとき true（一覧・ページ・サイドバーから隠す） */
   hidden: boolean;
-  /** H列「トップ3件表示」が「表示」のとき true（トップ上部に表示） */
+  /** 「トップページ上部」が「表示」のとき true（トップページ上部のカードに出す） */
   top: boolean;
-  /** 「サイドバーに表示」が「表示」のとき true（取扱い品目の一覧に載せる） */
+  /** 「サイドバー」が「表示」のとき true（取扱い品目の一覧に載せる） */
   sidebar: boolean;
 };
 
@@ -54,15 +54,17 @@ function parseCSV(text: string): PriceItem[] {
     }
     return -1;
   };
-  const iSidebar = find('サイドバーに表示');
   const iCat = find('分類', 'category');
   const iSub = find('品目名', 'subcategory');
   const iPrice = find('買取価格', 'price');
   const iUnit = find('単位', 'unit');
   const iNote = find('備考', 'note');
   const iDir = find('価格UPマーク', 'direction');
+  // 見出しの言い回しが変わっても読めるよう、この3つは語を含むかで探す
+  // （「サイドバー」←「サイドバーに表示」、「トップページ上部」←「トップページに出す」など）。
   const iHidden = header.findIndex((h) => h.includes('非表示'));
   const iTop = header.findIndex((h) => h.includes('トップ'));
+  const iSidebar = header.findIndex((h) => h.includes('サイドバー'));
   const get = (cols: string[], i: number) => (i >= 0 ? cols[i] || '' : '');
 
   return lines.slice(1).map((line) => {
@@ -78,7 +80,7 @@ function parseCSV(text: string): PriceItem[] {
       direction: get(cols, iDir).trim() === '表示' ? 'UP' : get(cols, iDir).trim(),
       hidden: get(cols, iHidden).trim() === '非表示',
       top: get(cols, iTop).trim() === '表示',
-      // 「サイドバーに表示」の列がまだ無いシートでは、分類が「主力」のものを
+      // サイドバーの列がまだ無いシートでは、分類が「主力」のものを
       // サイドバーに出す（従来と同じ並び）。列を足した時点でそちらが優先される。
       sidebar:
         iSidebar >= 0

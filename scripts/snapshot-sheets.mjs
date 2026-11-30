@@ -68,15 +68,16 @@ async function main() {
     }
     return -1;
   };
-  const iSidebar = find('サイドバーに表示');
   const iCat = find('分類', 'category');
   const iSub = find('品目名', 'subcategory');
   const iPrice = find('買取価格', 'price');
   const iUnit = find('単位', 'unit');
   const iNote = find('備考', 'note');
   const iDir = find('価格UPマーク', 'direction');
+  // 見出しの言い回しが変わっても読めるよう、この3つは語を含むかで探す。
   const iHidden = header.findIndex((h) => h.includes('非表示'));
   const iTop = header.findIndex((h) => h.includes('トップ'));
+  const iSidebar = header.findIndex((h) => h.includes('サイドバー'));
   const get = (cols, i) => (i >= 0 ? cols[i] || '' : '');
 
   const items = lines.slice(1).map((line) => {

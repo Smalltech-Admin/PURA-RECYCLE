@@ -19,7 +19,7 @@ const DEFAULT_TOP_IDS = ['pika', '1gou-a', '2gou'];
 export default function HomePage() {
   const { prices, loading } = usePrices();
 
-  // トップ上部の商品：シートH列「トップページに出す」のものを全部（一覧非表示とは独立）。
+  // トップ上部の商品：シートの「トップページ上部」のものを全部（一覧非表示とは独立）。
   // 3件以下はそのまま並べ、4件以上は TopProductsRow が4秒ごとに送る。
   // 未設定時は既定の3商品にフォールバック。
   const flaggedTop = PRODUCTS.filter((p) => {

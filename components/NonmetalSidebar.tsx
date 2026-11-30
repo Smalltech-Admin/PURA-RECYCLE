@@ -1,16 +1,15 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import { PRODUCTS } from '@/lib/products';
 import { usePrices } from '@/lib/usePrices';
-import type { PriceItem } from '@/lib/getPrices';
 
 export function NonmetalSidebar({ current }: { current: string }) {
   const [open, setOpen] = useState(false);
   const { prices, loading } = usePrices();
 
-  // 載せる品目はスプレッドシートの「サイドバーに表示」で決まる。
+  // 載せる品目はスプレッドシートの「サイドバー」で決まる。
   // 読込中はサイト側の既定（products.ts の sidebar）を出し、
   // 取得できた時点でシートの指定に置き換わる。
   const items = PRODUCTS.filter((p) => {
