@@ -1,6 +1,5 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { TateneBar } from '@/components/TateneBar';
 import { LmeCalculator } from '@/components/LmeCalculator';
@@ -8,10 +7,8 @@ import { NewsSection } from '@/components/NewsSection';
 import { TodayCalendar } from '@/components/TodayCalendar';
 import { LineButton } from '@/components/LineButton';
 import { NonmetalSidebar } from '@/components/NonmetalSidebar';
-import { UpBadge } from '@/components/UpBadge';
-import { PriceTag } from '@/components/PriceTag';
+import { TopProductsRow } from '@/components/TopProductsRow';
 import { usePrices } from '@/lib/usePrices';
-import type { PriceItem } from '@/lib/getPrices';
 import { PRODUCTS } from '@/lib/products';
 import { withBasePath } from '@/lib/basePath';
 // import { ShineEffect } from '@/components/ShineEffect';
@@ -22,16 +19,13 @@ const DEFAULT_TOP_IDS = ['pika', '1gou-a', '2gou'];
 export default function HomePage() {
   const { prices, loading } = usePrices();
 
-  function findPrice(name: string) {
-    return prices.find((p) => p.subcategory === name);
-  }
-
-  // トップ上部の3商品：シートH列「トップ3件表示」のものを上から3つ（一覧非表示とは独立）。
+  // トップ上部の商品：シートH列「トップページに出す」のものを全部（一覧非表示とは独立）。
+  // 3件以下はそのまま並べ、4件以上は TopProductsRow が4秒ごとに送る。
   // 未設定時は既定の3商品にフォールバック。
   const flaggedTop = PRODUCTS.filter((p) => {
     const row = prices.find((pr) => pr.subcategory === p.name);
     return row !== undefined && row.top;
-  }).slice(0, 3);
+  });
   const topProducts =
     flaggedTop.length > 0
       ? flaggedTop
@@ -60,31 +54,7 @@ export default function HomePage() {
           </div>
           {/* PC: 中央 / Mobile: 2番目 */}
           <div className="md:col-start-2 md:row-start-1 order-2 md:order-none min-w-0">
-            <div className="grid grid-cols-3 gap-3">
-              {topProducts.map((product) => {
-                const price = findPrice(product.name);
-                return (
-                  <Link key={product.name} href={`/nonmetal/${product.id}`} className="flex flex-col bg-white/90 rounded-none shadow-md overflow-hidden hover:shadow-xl transition-all duration-300 hover:scale-[1.02] border-4"
-                    style={{ borderColor: "var(--c-card-border)" }}>
-                    <div className="relative overflow-hidden h-[130px]">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={withBasePath(product.image)}
-                        alt={product.name}
-                        className="w-full h-full object-cover"
-                      />
-                      {price?.direction === 'UP' && <UpBadge />}
-                    </div>
-                    <div className="p-3 text-center">
-                      <p className="font-black text-gray-800 text-lg md:text-xl mb-1 leading-tight">{product.name}</p>
-                      <div>
-                        <PriceTag price={price} loading={loading} size="sm" emptyLabel="-" />
-                      </div>
-                    </div>
-                  </Link>
-                );
-              })}
-            </div>
+            <TopProductsRow products={topProducts} prices={prices} loading={loading} />
           </div>
           {/* PC: 右 / Mobile: 1番目 */}
           <div className="md:col-start-3 md:row-start-1 order-1 md:order-none md:h-full">
