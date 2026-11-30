@@ -73,7 +73,9 @@ function parseCSV(text: string): PriceItem[] {
       price: get(cols, iPrice),
       unit: get(cols, iUnit),
       note: get(cols, iNote),
-      direction: get(cols, iDir),
+      // 「価格UPマーク」はシート上は「表示」。以前は「UP」だったので両方を受ける。
+      // 画面側は direction === 'UP' で判定しているため、ここで 'UP' に寄せる。
+      direction: get(cols, iDir).trim() === '表示' ? 'UP' : get(cols, iDir).trim(),
       hidden: get(cols, iHidden).trim() === '非表示',
       top: get(cols, iTop).trim() === '表示',
       // 「サイドバーに表示」の列がまだ無いシートでは、分類が「主力」のものを
