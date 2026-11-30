@@ -68,6 +68,7 @@ async function main() {
     }
     return -1;
   };
+  const iSidebar = find('サイドバーに表示');
   const iCat = find('分類', 'category');
   const iSub = find('品目名', 'subcategory');
   const iPrice = find('買取価格', 'price');
@@ -89,6 +90,10 @@ async function main() {
       direction: get(cols, iDir),
       hidden: get(cols, iHidden).trim() === '非表示',
       top: get(cols, iTop).trim() === '表示',
+      sidebar:
+        iSidebar >= 0
+          ? get(cols, iSidebar).trim() === '表示'
+          : get(cols, iCat).trim() === '主力',
     };
   });
 

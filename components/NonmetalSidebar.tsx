@@ -10,12 +10,13 @@ export function NonmetalSidebar({ current }: { current: string }) {
   const [open, setOpen] = useState(false);
   const { prices, loading } = usePrices();
 
-  // サイドバー候補のうち、シートに該当行があり「非表示」でないものだけ（読込中は全件）
+  // 載せる品目はスプレッドシートの「サイドバーに表示」で決まる。
+  // 読込中はサイト側の既定（products.ts の sidebar）を出し、
+  // 取得できた時点でシートの指定に置き換わる。
   const items = PRODUCTS.filter((p) => {
-    if (!p.sidebar) return false;
-    if (loading) return true;
+    if (loading) return p.sidebar;
     const row = prices.find((pr) => pr.subcategory === p.name);
-    return row !== undefined && !row.hidden;
+    return row !== undefined && !row.hidden && row.sidebar;
   });
 
   const currentLabel = PRODUCTS.find((i) => i.id === current)?.name || '取扱い品目';
