@@ -1,9 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePrices } from '@/lib/usePrices';
-import type { PriceItem } from '@/lib/getPrices';
 import { withBasePath } from '@/lib/basePath';
 import { UpBadge } from '@/components/UpBadge';
 import { PriceTag } from '@/components/PriceTag';

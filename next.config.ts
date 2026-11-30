@@ -26,6 +26,11 @@ console.log('[next.config] basePath =', JSON.stringify(basePath));
 
 const nextConfig: NextConfig = {
   output: 'export',
+  // 監視範囲をこのリポジトリに固定する。上の階層に lockfile が紛れ込むと
+  // Turbopack が案件フォルダ全体（画像・資料）まで見にいき、開発サーバが暴走する。
+  turbopack: {
+    root: import.meta.dirname,
+  },
   images: {
     unoptimized: true,
   },
