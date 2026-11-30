@@ -9,6 +9,8 @@ export function LmeCalculator() {
   const result =
     lme && forex ? ((Number(lme) * Number(forex)) / 10000).toFixed(1) : null;
 
+  // 「◯年◯月◯日 ◯時◯分現在」の表示。静的書き出しのため、ビルド時刻ではなく
+  // 描画後にブラウザで入れる。TodayCalendar と同じ理由で個別に ESLint を外す。
   useEffect(() => {
     const now = new Date();
     const y = now.getFullYear();
@@ -18,6 +20,7 @@ export function LmeCalculator() {
     const min = String(now.getMinutes()).padStart(2, '0');
     const ampm = h < 12 ? '午前' : '午後';
     const h12 = h === 0 ? 12 : h > 12 ? h - 12 : h;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setNowStr(`${y}年${m}月${d}日 ${ampm}${h12}時${min}分現在`);
   }, []);
 

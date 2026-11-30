@@ -5,7 +5,11 @@ import { useEffect, useState } from 'react';
 export function TodayCalendar() {
   const [now, setNow] = useState<Date | null>(null);
 
+  // 静的書き出しのため、HTML はビルド時刻で焼かれてしまう。現在時刻は
+  // 描画後にブラウザで入れる（そうしないと利用者には古い日付が出る）。
+  // この型は React の案内どおりだが、新しい ESLint が一律で咎めるため個別に外す。
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setNow(new Date());
   }, []);
 
