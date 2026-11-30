@@ -11,6 +11,8 @@ export type PriceItem = {
   hidden: boolean;
   /** H列「トップ3件表示」が「表示」のとき true（トップ上部に表示） */
   top: boolean;
+  /** 「サイドバーに表示」が「表示」のとき true（取扱い品目の一覧に載せる） */
+  sidebar: boolean;
 };
 
 function parseCSVLine(line: string): string[] {
@@ -52,6 +54,7 @@ function parseCSV(text: string): PriceItem[] {
     }
     return -1;
   };
+  const iSidebar = find('サイドバーに表示');
   const iCat = find('分類', 'category');
   const iSub = find('品目名', 'subcategory');
   const iPrice = find('買取価格', 'price');
@@ -73,6 +76,12 @@ function parseCSV(text: string): PriceItem[] {
       direction: get(cols, iDir),
       hidden: get(cols, iHidden).trim() === '非表示',
       top: get(cols, iTop).trim() === '表示',
+      // 「サイドバーに表示」の列がまだ無いシートでは、分類が「主力」のものを
+      // サイドバーに出す（従来と同じ並び）。列を足した時点でそちらが優先される。
+      sidebar:
+        iSidebar >= 0
+          ? get(cols, iSidebar).trim() === '表示'
+          : get(cols, iCat).trim() === '主力',
     };
   });
 }
