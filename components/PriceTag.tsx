@@ -1,4 +1,4 @@
-import { parsePriceAmount, type PriceItem } from '@/lib/getPrices';
+import { formatPriceAmount, type PriceItem } from '@/lib/getPrices';
 
 type Size = 'sm' | 'md' | 'lg';
 
@@ -7,7 +7,9 @@ type Size = 'sm' | 'md' | 'lg';
 // スプレッドシートに書いてある内容をそのまま出す。サイト側で言葉を作らない
 // （「価格未設定」「-」のような、シートに無い文字を足さない）。
 //
-// - 数字として読めれば金額として組み、シートの「単位」を添える
+// - 数字として読めれば金額として組み、シートの「単位」を添える。
+//   「1860/1760」のように金額が2つ並んでいても金額として扱い、
+//   打たれた文字をそのまま出す（桁区切りも足さない・消さない）
 // - 数字で読めない値（「調整中」「要問合せ」など）は、その文字だけを出す
 // - 空欄なら金額は出さず、単位だけ出す
 // - 税区分（税込・税抜）もシートの値をそのまま。空欄なら出さない
@@ -35,6 +37,22 @@ const SIZES: Record<Size, { num: string; unit: string; tax: string; text: string
     text: 'text-xl md:text-2xl',
   },
 };
+
+// 金額の区切り（「1860/1760」の「/」）。
+// 数字と区切りの並びは、ブラウザには1つの塊に見える。幅の狭いカードでも
+// 折り返されず、右端が切れる（スマホのトップで「1860/176」と出た）。
+// 区切りのうしろに <wbr> を置いて、ここで折り返してよいと教える。
+const SEPARATOR = /^[/〜~・]$/;
+
+function withBreakPoints(amount: string): React.ReactNode[] {
+  const nodes: React.ReactNode[] = [];
+  amount.split(/([/〜~・])/).forEach((part, i) => {
+    if (part === '') return;
+    nodes.push(part);
+    if (SEPARATOR.test(part)) nodes.push(<wbr key={i} />);
+  });
+  return nodes;
+}
 
 export function PriceTag({
   price,
@@ -78,7 +96,7 @@ export function PriceTag({
     <span className={`${s.unit} text-gray-600 whitespace-nowrap`}>{unit}</span>
   ) : null;
 
-  const amount = parsePriceAmount(price.price);
+  const amount = formatPriceAmount(price.price);
   if (amount === null) {
     const text = String(price.price ?? '').trim();
     // 「調整中」「要問合せ」など。打った文字をそのまま出す。
@@ -94,7 +112,10 @@ export function PriceTag({
 
   return frame(
     <>
-      <span className={`${s.num} font-bold text-red-600`}>{amount.toLocaleString()}</span>
+      {/* break-words: 区切りの無い長い数字を打たれても、切らずに折り返す */}
+      <span className={`${s.num} font-bold text-red-600 break-words`}>
+        {withBreakPoints(amount)}
+      </span>
       {unitEl}
     </>,
     String(price.tax ?? '').trim()
