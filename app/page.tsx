@@ -187,9 +187,14 @@ export default function HomePage() {
                   <p className="text-gray-600 text-xs md:text-sm">詳細はお問い合わせください。</p>
                 </div>
               </div>
-              {/* バナー3: 差し替え用プレースホルダ */}
-              <div className="w-full h-[200px] bg-white/50 rounded-none flex items-center justify-center border border-white/70">
-                <span className="text-gray-500 font-bold text-lg">画像 （バナー差し替え用）</span>
+              {/* バナー3: 画像をいただくまでの仮の枠。
+                  「差し替え用」と書くと作りかけに見えるため、枠組みは隣の
+                  トラックのバナーに合わせ、中身だけ Coming Soon にしている。
+                  画像が届いたら、この枠ごと差し替える。 */}
+              <div className="w-full h-[200px] bg-white rounded-none border-2 border-brand flex items-center justify-center">
+                <p className="text-gray-700 font-black text-2xl md:text-3xl tracking-wide">
+                  Coming Soon
+                </p>
               </div>
             </div>
           </div>
