@@ -47,9 +47,14 @@ export function PriceTag({
   const amount = parsePriceAmount(price.price);
   if (amount === null) {
     // 空欄は「0円」ではない。未設定として扱い、金額を名乗らせない。
-    const text = price.price.trim();
-    if (text === '') return <span className="text-gray-400">{emptyLabel}</span>;
-    return <span className={`${s.text} font-bold text-orange-500`}>{text}</span>;
+    // ダッシュだけの入力も未設定にする。カードの既定の表示が「-」なので、
+    // 同じ見た目が「空欄」と「打った文字」の二通りで出るのを避ける。
+    const text = String(price.price ?? '').trim();
+    if (text === '' || /^[-–—ー]+$/.test(text)) {
+      return <span className="text-gray-400">{emptyLabel}</span>;
+    }
+    // 長い文を書かれても枠からはみ出させない。中身は隠さず折り返す。
+    return <span className={`${s.text} font-bold text-orange-500 break-words`}>{text}</span>;
   }
 
   const unit = price.unit?.replace('円/', '') || 'kg';

@@ -117,11 +117,21 @@ export function filterByCategory(items: PriceItem[], category: string): PriceIte
  *
  * 手で打つ欄なので揺れる。全角数字・カンマ・「円」「¥」・空白は
  * 取り除いてから判定し、「1,000」「１０００」「850円」も金額として扱う。
- * 空欄は金額0ではないので null（＝未設定）にする。
+ *
+ * 判定は Number() ではなく数字の形そのもので行う。Number() は
+ * 「-50」「1e3」「0x10」「+850」まで数値として受けてしまい、
+ * 買取価格に「-50円/kg」と自信を持って出てしまう。
+ * 形に合わないものは null にして、打った文字をそのまま画面に出す。
+ * そうすればクライアント自身が打ち間違いに気づける（0 に丸めると静かに別の値になる）。
+ *
+ * 空欄は金額0ではないので null（＝未設定）にする。0 と打ったときだけ 0 を返す。
  */
-export function parsePriceAmount(raw: string | undefined): number | null {
-  const s = (raw ?? '').normalize('NFKC').replace(/[,\s¥円]/g, '');
-  if (s === '') return null;
+export function parsePriceAmount(raw: unknown): number | null {
+  // 控え（prices.json）を手で直して数値が入ることがあるため、文字列に寄せてから扱う。
+  const s = String(raw ?? '')
+    .normalize('NFKC')
+    .replace(/[,\s¥円]/g, '');
+  if (!/^\d+(?:\.\d+)?$/.test(s)) return null;
   const n = Number(s);
   return Number.isFinite(n) ? n : null;
 }
