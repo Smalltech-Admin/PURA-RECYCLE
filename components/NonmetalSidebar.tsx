@@ -21,7 +21,7 @@ export function NonmetalSidebar({ current }: { current: string }) {
   const currentLabel = PRODUCTS.find((i) => i.id === current)?.name || '取扱い品目';
 
   return (
-    <div className="border rounded-none bg-white overflow-hidden sticky top-28">
+    <div className="border rounded-none bg-white overflow-hidden sticky top-4">
       <h3
         className="bg-brand text-[color:var(--c-on-brand)] text-sm font-bold px-3 py-2 md:cursor-default cursor-pointer flex justify-between items-center"
         onClick={() => setOpen(!open)}
