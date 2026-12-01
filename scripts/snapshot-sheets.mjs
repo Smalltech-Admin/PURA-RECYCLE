@@ -98,8 +98,8 @@ async function main() {
         iSidebar >= 0
           ? get(cols, iSidebar).trim() === '表示'
           : get(cols, iCat).trim() === '主力',
-      // 「税抜」と書いてあるときだけ税抜。空欄・列が無いシートは従来どおり税込。
-      taxIncluded: !get(cols, iTax).includes('税抜'),
+      // シートの値をそのまま持つ。空欄なら画面にも出さない。
+      tax: get(cols, iTax).trim(),
     };
   });
 

@@ -132,7 +132,7 @@ export function TopProductsRow({ products, prices, loading }: Props) {
                     {product.name}
                   </p>
                   <div>
-                    <PriceTag price={price} loading={loading} size="sm" emptyLabel="-" />
+                    <PriceTag price={price} loading={loading} size="sm" />
                   </div>
                 </div>
               </Link>
