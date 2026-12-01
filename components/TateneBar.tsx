@@ -8,6 +8,22 @@ import {
   isCheckStale,
   type TateneItem,
 } from '@/lib/getTatene';
+import { parsePriceAmount } from '@/lib/getPrices';
+
+/**
+ * 建値を「◯◯万」にする。
+ *
+ * 建値は機械で取っており（scripts/scrape-tatene.mjs）、取り込み先の
+ * tatene.json は検証せずにそのまま使っている。値が欠けたり文字が混ざったりすると
+ * Number() は NaN を返し、画面に「NaN万」と出る。
+ *
+ * 読めない値は数字を名乗らせず「—」にする。0 に丸めると「0.0万」となり、
+ * 相場が0円だと読めてしまう（取得できていないこととは別）。
+ */
+function formatMan(raw: string): string {
+  const n = parsePriceAmount(raw);
+  return n === null ? '—' : `${(n / 10000).toFixed(1)}万`;
+}
 
 /**
  * variant='pc'（既定）: 各項目に日付＋参照元を表示（従来表示）
@@ -109,7 +125,7 @@ export function TateneBar({ variant = 'pc' }: { variant?: 'pc' | 'mobile' }) {
                   {item.direction}
                 </span>
                 <strong className={`text-gray-800 ${isMobile ? 'text-xl' : 'text-lg'}`}>
-                  {(Number(item.price) / 10000).toFixed(1)}万
+                  {formatMan(item.price)}
                 </strong>
               </span>
             </div>
