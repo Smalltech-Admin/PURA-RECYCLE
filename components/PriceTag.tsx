@@ -1,14 +1,31 @@
-import type { PriceItem } from '@/lib/getPrices';
+import { parsePriceAmount, type PriceItem } from '@/lib/getPrices';
 
 type Size = 'sm' | 'md' | 'lg';
 
 // 全商品カード共通の価格表示ルール。
 // - 金額＋単位は1行目（単位は whitespace-nowrap で途中改行させない／入らなければ単位ごと改行）
 // - （税込）は必ず最終行
-const SIZES: Record<Size, { num: string; unit: string; tax: string }> = {
-  sm: { num: 'text-xl md:text-2xl', unit: 'text-xs', tax: 'text-[11px]' },
-  md: { num: 'text-2xl md:text-3xl', unit: 'text-xs md:text-sm', tax: 'text-xs' },
-  lg: { num: 'text-3xl md:text-4xl', unit: 'text-sm md:text-base', tax: 'text-sm' },
+// - 数字で読めない値（「調整中」「要問合せ」など）は、入力された文字をそのまま出す。
+//   ここで Number() を素通しすると、画面に NaN が出る。
+const SIZES: Record<Size, { num: string; unit: string; tax: string; text: string }> = {
+  sm: {
+    num: 'text-xl md:text-2xl',
+    unit: 'text-xs',
+    tax: 'text-[11px]',
+    text: 'text-base md:text-lg',
+  },
+  md: {
+    num: 'text-2xl md:text-3xl',
+    unit: 'text-xs md:text-sm',
+    tax: 'text-xs',
+    text: 'text-lg md:text-xl',
+  },
+  lg: {
+    num: 'text-3xl md:text-4xl',
+    unit: 'text-sm md:text-base',
+    tax: 'text-sm',
+    text: 'text-xl md:text-2xl',
+  },
 };
 
 export function PriceTag({
@@ -25,18 +42,21 @@ export function PriceTag({
   const s = SIZES[size];
 
   if (loading) return <span className="text-gray-400">...</span>;
-  if (price?.price === '要問合せ') {
-    return <span className={`${s.num} font-bold text-orange-500`}>要問合せ</span>;
-  }
   if (!price) return <span className="text-gray-400">{emptyLabel}</span>;
+
+  const amount = parsePriceAmount(price.price);
+  if (amount === null) {
+    // 空欄は「0円」ではない。未設定として扱い、金額を名乗らせない。
+    const text = price.price.trim();
+    if (text === '') return <span className="text-gray-400">{emptyLabel}</span>;
+    return <span className={`${s.text} font-bold text-orange-500`}>{text}</span>;
+  }
 
   const unit = price.unit?.replace('円/', '') || 'kg';
   return (
     <div className="leading-tight">
       <p>
-        <span className={`${s.num} font-bold text-red-600`}>
-          {Number(price.price).toLocaleString()}
-        </span>
+        <span className={`${s.num} font-bold text-red-600`}>{amount.toLocaleString()}</span>
         <span className={`${s.unit} text-gray-600 whitespace-nowrap`}>円/{unit}</span>
       </p>
       <p className={`${s.tax} text-gray-600`}>（税込）</p>
