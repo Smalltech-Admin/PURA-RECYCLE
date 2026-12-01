@@ -125,25 +125,40 @@ function latestMonthlyAverage(html) {
     const rows = [...table.matchAll(/<tr[\s\S]*?<\/tr>/g)].map((m) => m[0]);
     if (rows.length === 0) continue;
 
-    const years = [...stripTags(rows[0]).matchAll(/(\d{4})年/g)].map((m) => m[1]);
+    const years = [...stripTags(rows[0]).matchAll(/(\d{4})年/g)].map((m) => Number(m[1]));
     // 年が3つ以上並ぶ見出しを持つ表＝月間平均推移（改定履歴の表は年が1つ）
     if (years.length < 3) continue;
 
-    let latest = null;    // 最新年の、確定している直近の月
-    let prevYear = null;  // 最新年の列がまだ空のとき用（前年の直近の月）
+    // 年の並びは取得元によって逆向き。三菱（鉛）は新しい年が左、三井（亜鉛）は右。
+    // 「末尾の値が最新年」と決め打つと、鉛では2016年の平均と比べることになり、
+    // 正しい建値を「別の表から拾った」と誤判定して却下する。
+    // 却下は更新が止まることを意味するので、照合できないことより害が大きい。
+    // 列の位置ではなく、年そのものを見て新しい順に並べ替える。
+    const columns = years
+      .map((year, index) => ({ year, index }))
+      .sort((a, b) => b.year - a.year);
+
+    // 列ごとに「値が入っている最後の月」を覚える。行は1月から12月の順なので、
+    // 最後に入ったものがその年の直近の月になる。
+    const latestByColumn = columns.map(() => null);
     for (const row of rows.slice(1)) {
-      const text = stripTags(row);
-      if (!/^\d{1,2}月/.test(text)) continue;
-      const values = [...text.matchAll(/(\d{1,3}(?:,\d{3})+)/g)].map((m) =>
-        Number(m[1].replace(/,/g, ''))
-      );
-      if (values.length === years.length) latest = values[values.length - 1];
-      else if (values.length === years.length - 1) prevYear = values[values.length - 1];
+      const head = stripTags((row.match(/<th[\s\S]*?<\/th>/) || [''])[0]);
+      if (!/^\d{1,2}月/.test(head)) continue;
+
+      // セル（td）を数えて列に対応させる。行の文字を抜き出してから数値を拾うと、
+      // 空のセル（平均がまだ出ていない当月）が詰められて列が1つずれる。
+      const cells = [...row.matchAll(/<td[\s\S]*?<\/td>/g)].map((m) => stripTags(m[0]));
+      if (cells.length !== years.length) continue;
+
+      columns.forEach((column, i) => {
+        const value = cells[column.index].match(/(\d{1,3}(?:,\d{3})+)/);
+        if (value) latestByColumn[i] = Number(value[1].replace(/,/g, ''));
+      });
     }
-    // 年が明けた直後は最新年の列が全部空になる。そのまま null を返すと
-    // 1ヶ月ほど取り違え検知が消えるので、前年12月の平均で代用する。
-    if (latest) return latest;
-    if (prevYear) return prevYear;
+
+    // 最新年がまだ空（年が明けた直後・当月の平均が未確定）なら、次に新しい年で代用する。
+    const found = latestByColumn.find((value) => value);
+    if (found) return found;
   }
   return null;
 }
@@ -159,7 +174,7 @@ function crossCheck(metal, price, monthlyAverage) {
   }
   if (!monthlyAverage) {
     console.log(
-      `::warning::${metal}: 月間平均の表が見つからず、取り違えの照合ができませんでした。` +
+      `::warning::${metal}: 照合に使う月間平均が取得できず、取り違えの照合ができませんでした。` +
         `取得元の構造が変わった可能性があります。`
     );
     return 'unavailable';
@@ -248,7 +263,18 @@ async function scrapeLeadPrice() {
     // 拒否が連日続いたらまずこの変数の意味を疑うこと
     // （f_pricelAve は現値と同じ値なので取り違えない）。
     const aveMatch = js.match(/f_monthlylAve\s*=\s*(\d+)/);
-    const monthlyAverage = aveMatch ? Number(aveMatch[1]) : null;
+    let monthlyAverage = aveMatch ? Number(aveMatch[1]) : null;
+    // 0 は照合の材料にならないので「取れなかった」と同じに扱う。
+    if (!monthlyAverage) {
+      // 同じJSに月間平均推移の表も入っているので、変数が取れないときはそちらで代用する。
+      // 2026-11-26〜12-01 の6日間この変数が取れず、照合が止まったまま誰も気づかなかった。
+      // 片方が欠けただけで取り違え検知を手放さない。
+      monthlyAverage = latestMonthlyAverage(js);
+      console.log(
+        `::warning::鉛: f_monthlylAve が取れませんでした（${aveMatch ? '値が0' : '変数が無い'}）。` +
+          `月間平均推移の表で代用します（${monthlyAverage ? monthlyAverage.toLocaleString() : '表も取れず'}）。`
+      );
+    }
     return accept('鉛', priceMatch[1], date, '三菱マテリアル', monthlyAverage);
   } catch (e) {
     console.error('鉛スクレイピングエラー:', e.message);
