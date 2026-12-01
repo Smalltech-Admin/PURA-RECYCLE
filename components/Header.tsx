@@ -23,8 +23,13 @@ export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const pathname = usePathname();
 
+  // ヘッダーは画面上部に固定しない（本文と一緒に流れる）。
+  // 固定すると、縦に長いヘッダー（ロゴ＋社名＋電話＋メニューで PC は約145px）が
+  // 常に画面を占める。スマホは下の固定メニューで移動できるので、
+  // 上へ戻らなくても困らない。
+  // z-50 は、開いたスマホのメニューを本文より前に出すために残す。
   return (
-    <header className="bg-white shadow-md sticky top-0 z-50">
+    <header className="bg-white shadow-md relative z-50">
       <div className="max-w-7xl mx-auto px-4">
         <div className="flex items-center justify-between gap-3 min-h-20 md:min-h-24 py-2">
           <div className="flex items-center gap-2 md:gap-4 min-w-0">

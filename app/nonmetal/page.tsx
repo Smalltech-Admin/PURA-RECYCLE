@@ -13,7 +13,9 @@ import { withBasePath } from '@/lib/basePath';
 export default function NonmetalPage() {
   const { prices, loading } = usePrices();
 
-  // レンダリング後にURLハッシュへスクロール（stickyヘッダー高さ分オフセット）
+  // レンダリング後にURLハッシュへスクロール。
+  // ヘッダーは固定していないので、その高さを差し引く必要はない。
+  // 少しだけ余白を取って、対象が画面の上端に張り付かないようにする。
   useEffect(() => {
     if (loading) return;
     const hash = window.location.hash;
@@ -21,9 +23,7 @@ export default function NonmetalPage() {
     requestAnimationFrame(() => {
       const el = document.getElementById(hash.slice(1));
       if (!el) return;
-      const header = document.querySelector('header');
-      const headerHeight = header ? header.getBoundingClientRect().height : 0;
-      const top = el.getBoundingClientRect().top + window.scrollY - headerHeight - 16;
+      const top = el.getBoundingClientRect().top + window.scrollY - 16;
       window.scrollTo({ top, behavior: 'smooth' });
     });
   }, [loading]);
@@ -83,7 +83,7 @@ export default function NonmetalPage() {
                   key={product.id}
                   id={product.id}
                   href={`/nonmetal/${product.id}`}
-                  className="flex flex-col h-72 bg-white rounded-none shadow-md overflow-hidden transition-all duration-300 hover:shadow-xl hover:scale-[1.03] scroll-mt-32 border-2 border-brand"
+                  className="flex flex-col h-72 bg-white rounded-none shadow-md overflow-hidden transition-all duration-300 hover:shadow-xl hover:scale-[1.03] scroll-mt-8 border-2 border-brand"
                 >
                   {/* 写真エリア（7） */}
                   <div className="relative overflow-hidden flex-[7] min-h-0">
