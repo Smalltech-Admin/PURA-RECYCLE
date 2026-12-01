@@ -103,3 +103,19 @@ export const subscribePrices = createSheetSource<PriceItem>({
 export function filterByCategory(items: PriceItem[], category: string): PriceItem[] {
   return items.filter((item) => item.category === category);
 }
+
+/**
+ * 買取価格の欄は数字とは限らない。「調整中」「要問合せ」など、
+ * そのまま画面に出したい文字が入る。数字として読めれば金額を、
+ * 読めなければ null を返す（呼び出し側が文字として出す）。
+ *
+ * 手で打つ欄なので揺れる。全角数字・カンマ・「円」「¥」・空白は
+ * 取り除いてから判定し、「1,000」「１０００」「850円」も金額として扱う。
+ * 空欄は金額0ではないので null（＝未設定）にする。
+ */
+export function parsePriceAmount(raw: string | undefined): number | null {
+  const s = (raw ?? '').normalize('NFKC').replace(/[,\s¥円]/g, '');
+  if (s === '') return null;
+  const n = Number(s);
+  return Number.isFinite(n) ? n : null;
+}
