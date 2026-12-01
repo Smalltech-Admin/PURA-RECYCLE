@@ -4,7 +4,7 @@ type Size = 'sm' | 'md' | 'lg';
 
 // 全商品カード共通の価格表示ルール。
 // - 金額＋単位は1行目（単位は whitespace-nowrap で途中改行させない／入らなければ単位ごと改行）
-// - （税込）は必ず最終行
+// - 税込／税抜はシートの「税区分」に従う。必ず最終行
 // - 数字で読めない値（「調整中」「要問合せ」など）は、入力された文字をそのまま出す。
 //   ここで Number() を素通しすると、画面に NaN が出る。
 const SIZES: Record<Size, { num: string; unit: string; tax: string; text: string }> = {
@@ -59,7 +59,11 @@ export function PriceTag({
         <span className={`${s.num} font-bold text-red-600`}>{amount.toLocaleString()}</span>
         <span className={`${s.unit} text-gray-600 whitespace-nowrap`}>円/{unit}</span>
       </p>
-      <p className={`${s.tax} text-gray-600`}>（税込）</p>
+      {/* 自サイトの控え（prices.json）はこの項目が入る前に作られたものが残りうる。
+          その場合に「税抜」と名乗らせないため、はっきり false のときだけ税抜にする。 */}
+      <p className={`${s.tax} text-gray-600`}>
+        （{price.taxIncluded === false ? '税抜' : '税込'}）
+      </p>
     </div>
   );
 }

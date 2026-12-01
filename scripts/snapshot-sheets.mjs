@@ -78,6 +78,7 @@ async function main() {
   const iHidden = header.findIndex((h) => h.includes('非表示'));
   const iTop = header.findIndex((h) => h.includes('トップ'));
   const iSidebar = header.findIndex((h) => h.includes('サイドバー'));
+  const iTax = header.findIndex((h) => h.includes('税'));
   const get = (cols, i) => (i >= 0 ? cols[i] || '' : '');
 
   const items = lines.slice(1).map((line) => {
@@ -97,6 +98,8 @@ async function main() {
         iSidebar >= 0
           ? get(cols, iSidebar).trim() === '表示'
           : get(cols, iCat).trim() === '主力',
+      // 「税抜」と書いてあるときだけ税抜。空欄・列が無いシートは従来どおり税込。
+      taxIncluded: !get(cols, iTax).includes('税抜'),
     };
   });
 
