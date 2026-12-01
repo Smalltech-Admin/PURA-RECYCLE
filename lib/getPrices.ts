@@ -13,6 +13,8 @@ export type PriceItem = {
   top: boolean;
   /** 「サイドバー」が「表示」のとき true（取扱い品目の一覧に載せる） */
   sidebar: boolean;
+  /** 「税区分」が「税抜」のとき false。空欄・列が無いときは税込として扱う */
+  taxIncluded: boolean;
 };
 
 function parseCSVLine(line: string): string[] {
@@ -65,6 +67,7 @@ function parseCSV(text: string): PriceItem[] {
   const iHidden = header.findIndex((h) => h.includes('非表示'));
   const iTop = header.findIndex((h) => h.includes('トップ'));
   const iSidebar = header.findIndex((h) => h.includes('サイドバー'));
+  const iTax = header.findIndex((h) => h.includes('税'));
   const get = (cols: string[], i: number) => (i >= 0 ? cols[i] || '' : '');
 
   return lines.slice(1).map((line) => {
@@ -86,6 +89,9 @@ function parseCSV(text: string): PriceItem[] {
         iSidebar >= 0
           ? get(cols, iSidebar).trim() === '表示'
           : get(cols, iCat).trim() === '主力',
+      // 「税抜」と書いてあるときだけ税抜。空欄・列が無いシートは従来どおり税込。
+      // 既定を税込にしておくと、列を足す前と後で表示が変わらない。
+      taxIncluded: !get(cols, iTax).includes('税抜'),
     };
   });
 }
