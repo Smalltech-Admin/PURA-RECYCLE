@@ -113,7 +113,10 @@ export function filterByCategory(items: PriceItem[], category: string): PriceIte
  * 買取価格の欄は手で打つので、体裁の揺れを先に落としておく。
  *
  * - 全角の数字・記号は半角へ寄せる（「１８６０」「／」も読めるように）
- * - 「円」「¥」「空白」は取り除く。単位の欄と二重になるだけで意味を持たない
+ * - 「円」「¥」は取り除く。単位の欄と二重になるだけで意味を持たない
+ * - 空白は消さずに1つへ畳む。消すと「1860 1760」が「18601760」という
+ *   まったく別の金額になり、しかも赤字・単位つきの正規の金額として出る。
+ *   打ち間違いに見えないので、クライアントも閲覧者も気づけない
  * - 桁区切りのカンマと区切り記号は残す（打ったとおりに画面へ出すため）
  *
  * 控え（prices.json）を手で直して数値が入ることがあるため、文字列に寄せてから扱う。
@@ -121,13 +124,27 @@ export function filterByCategory(items: PriceItem[], category: string): PriceIte
 function normalizePriceText(raw: unknown): string {
   return String(raw ?? '')
     .normalize('NFKC')
-    .replace(/[\s¥円]/g, '');
+    .replace(/[¥円]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
-// 数字のかたまり。桁区切りのカンマと小数点を含んでよい。
-const NUMBER_PART = String.raw`\d[\d,]*(?:\.\d+)?`;
-// 「1860」だけでなく「1860/1760」「1860〜1760」も金額として扱う。
-const AMOUNT_PATTERN = new RegExp(String.raw`^${NUMBER_PART}(?:[/〜~・]${NUMBER_PART})*$`);
+/**
+ * 金額を2つ以上並べるときの区切り（「1860/1760」の「/」。空白でも区切れる）。
+ *
+ * 金額かどうかの判定（この下）と、折り返してよい位置（PriceTag）の両方がこれを見る。
+ * 定義を2箇所に書くと、区切りを1つ足したときに片方が取り残され、
+ * 「金額としては通るのに折り返されず右端が切れる」という静かな不具合になる。
+ */
+export const PRICE_SEPARATOR_SOURCE = String.raw`(?:\s*[/〜~・\-ー、]\s*|\s+)`;
+
+// 数字のかたまり。「7,500」のように正しく3桁で区切られた形か、素の数字列だけ受ける。
+// 「1860,1760」「18,60」のような中途半端なカンマは受けない。2つの金額なのか
+// 桁区切りなのか読めないため、文字としてそのまま出して打ち間違いに気づかせる。
+const NUMBER_PART = String.raw`(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?`;
+const AMOUNT_PATTERN = new RegExp(
+  `^${NUMBER_PART}(?:${PRICE_SEPARATOR_SOURCE}${NUMBER_PART})*$`
+);
 
 /**
  * 買取価格の欄の値を、金額として画面に出す文字にする。金額として読めなければ

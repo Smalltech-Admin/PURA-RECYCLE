@@ -1,4 +1,4 @@
-import { formatPriceAmount, type PriceItem } from '@/lib/getPrices';
+import { formatPriceAmount, PRICE_SEPARATOR_SOURCE, type PriceItem } from '@/lib/getPrices';
 
 type Size = 'sm' | 'md' | 'lg';
 
@@ -38,20 +38,20 @@ const SIZES: Record<Size, { num: string; unit: string; tax: string; text: string
   },
 };
 
-// 金額の区切り（「1860/1760」の「/」）。
 // 数字と区切りの並びは、ブラウザには1つの塊に見える。幅の狭いカードでも
 // 折り返されず、右端が切れる（スマホのトップで「1860/176」と出た）。
 // 区切りのうしろに <wbr> を置いて、ここで折り返してよいと教える。
-const SEPARATOR = /^[/〜~・]$/;
+//
+// 区切りの定義は lib/getPrices.ts が持つ。ここで並べ直さない
+// （片方だけ足すと、金額としては通るのに折り返されず切れる）。
+const SEPARATOR_SPLIT = new RegExp(`(${PRICE_SEPARATOR_SOURCE})`);
 
 function withBreakPoints(amount: string): React.ReactNode[] {
-  const nodes: React.ReactNode[] = [];
-  amount.split(/([/〜~・])/).forEach((part, i) => {
-    if (part === '') return;
-    nodes.push(part);
-    if (SEPARATOR.test(part)) nodes.push(<wbr key={i} />);
+  // 取り出した組のうち、奇数番目が区切り。そのうしろで折り返してよい。
+  return amount.split(SEPARATOR_SPLIT).flatMap((part, i) => {
+    if (!part) return [];
+    return i % 2 === 1 ? [part, <wbr key={i} />] : [part];
   });
-  return nodes;
 }
 
 export function PriceTag({
