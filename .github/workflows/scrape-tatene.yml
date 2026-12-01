@@ -2,8 +2,19 @@ name: Scrape Metal Prices (建値更新)
 
 on:
   schedule:
-    # 毎日午前9時（JST）に実行 = UTC 0:00
-    - cron: '0 0 * * *'
+    # 日中に4回取りに行く（JST / UTC+9）。
+    #
+    # 1日1回・9時だけでは当日の改定に間に合わない。取得元3社は9時より
+    # あとに当日の建値を出すため、9時の取得では必ず前回の値を拾う。
+    # 実際、2026-12-01 の9:04の取得は3社とも「11/25」を拾い、
+    # 同日15時に手で走らせたら3社とも「12/01」に変わっていた
+    # （銅 198.0万→203.0万・鉛 35.1万→36.0万・亜鉛 62.5万→66.4万）。
+    #
+    # 毎時0分はGitHub側が混み合って遅れるため、5分ずらしている。
+    - cron: '5 0 * * *'   #  9:05 JST
+    - cron: '5 2 * * *'   # 11:05 JST
+    - cron: '5 4 * * *'   # 13:05 JST
+    - cron: '5 7 * * *'   # 16:05 JST
   workflow_dispatch:
     inputs:
       skip_cross_check:
@@ -44,11 +55,20 @@ jobs:
         run: |
           git diff --quiet public/data/tatene.json || echo "changed=true" >> $GITHUB_OUTPUT
 
-      # 状態ファイル（最後に確認できた日時）は毎日変わるので、毎日コミットする。
-      # 建値が動いた日と、動かなかったが確認はできた日を、履歴で区別できるようにする。
-      # 毎日リポジトリに活動が生まれるため、GitHub が60日間の無活動で
-      # scheduled workflow を自動停止することも防げる。
+      # 1日に4回走るので、毎回コミットはしない。
+      # 状態ファイル（最後に確認できた日時）は走るたびに変わるため、
+      # そのままだと1日4コミット・4デプロイになる。
+      #
+      # 残すのは次の3つだけ。
+      #   - 建値が動いた回（公開内容が変わるので必ず残す）
+      #   - 取得に失敗した回（あとから原因を追えるように残す）
+      #   - その日の最初の確認（最終確認の記録。リポジトリに毎日活動が生まれ、
+      #     GitHub が60日間の無活動で scheduled workflow を止めるのも防げる）
+      #
+      # 日付はUTCで比べる。実行はすべて 00:05〜07:05 UTC に収まるので、
+      # この範囲ではUTCの日付と日本時間の日付が一致する。
       - name: Commit and push
+        id: commit
         if: ${{ !cancelled() }}
         run: |
           set -euo pipefail
@@ -59,22 +79,34 @@ jobs:
             echo "変更なし。コミットしません。"
             exit 0
           fi
+
+          PREV_DATE=$(git show HEAD:public/data/tatene-status.json 2>/dev/null \
+            | sed -n 's/.*"checkedAt": *"\([0-9][0-9-]*\)T.*/\1/p' | head -1 || true)
+          TODAY=$(date -u +%F)
+
           if [ -n "${{ steps.scrape.outputs.failed }}" ]; then
             git commit -m "chore: 建値の取得に一部失敗（${{ steps.scrape.outputs.failed }}） $(date +'%Y-%m-%d')"
           elif [ "${{ steps.changes.outputs.changed }}" = "true" ]; then
             git commit -m "chore: 建値データを自動更新 $(date +'%Y-%m-%d')"
-          else
+          elif [ "$PREV_DATE" != "$TODAY" ]; then
             git commit -m "chore: 建値の取得を確認（改定なし） $(date +'%Y-%m-%d')"
+          else
+            echo "改定なし。本日分の確認は記録済みのため、コミットしません。"
+            git restore --staged public/data/tatene.json public/data/tatene-status.json
+            exit 0
           fi
           git push
+          echo "committed=true" >> $GITHUB_OUTPUT
 
       # GITHUB_TOKEN による push は他のワークフローを起動しない（GitHub の仕様）。
       # そのため deploy.yml の push トリガは建値コミットでは発火せず、
       # 2026-06-13 以降サイトが再ビルドされないまま公開内容が古いままになっていた。
       # ここから毎日明示的に呼ぶ。更新が無い日も呼ぶことで、
       # 何らかの理由で公開内容がリポジトリとずれても翌日には揃う。
+      # コミットした回だけ呼ぶ。公開内容が変わらない回まで呼ぶと
+      # 1日4回ビルドが走るだけで、得るものが無い。
       - name: Trigger Pages deploy
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.commit.outputs.committed == 'true' }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
