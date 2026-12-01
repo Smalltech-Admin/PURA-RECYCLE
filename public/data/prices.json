@@ -1,10 +1,10 @@
 {
-  "fetchedAt": "2026-12-01T02:24:43.974Z",
+  "fetchedAt": "2026-12-01T05:12:08.149Z",
   "items": [
     {
       "category": "",
       "subcategory": "ピカ線",
-      "price": "調整中",
+      "price": "1980",
       "unit": "円/kg",
       "note": "",
       "direction": "UP",
@@ -16,10 +16,10 @@
     {
       "category": "",
       "subcategory": "並銅A",
-      "price": "調整中",
+      "price": "1930",
       "unit": "円/kg",
       "note": "",
-      "direction": "",
+      "direction": "UP",
       "hidden": false,
       "top": true,
       "sidebar": true,
@@ -28,10 +28,10 @@
     {
       "category": "",
       "subcategory": "並銅B",
-      "price": "調整中",
+      "price": "1910",
       "unit": "円/kg",
       "note": "",
-      "direction": "",
+      "direction": "UP",
       "hidden": false,
       "top": false,
       "sidebar": true,
@@ -40,10 +40,10 @@
     {
       "category": "",
       "subcategory": "2号銅",
-      "price": "調整中",
+      "price": "1860/1760",
       "unit": "円/kg",
       "note": "",
-      "direction": "",
+      "direction": "UP",
       "hidden": false,
       "top": true,
       "sidebar": true,
@@ -52,10 +52,10 @@
     {
       "category": "",
       "subcategory": "砲金",
-      "price": "調整中",
+      "price": "1870",
       "unit": "円/kg",
       "note": "",
-      "direction": "",
+      "direction": "UP",
       "hidden": false,
       "top": false,
       "sidebar": true,
@@ -64,10 +64,10 @@
     {
       "category": "",
       "subcategory": "込砲金",
-      "price": "調整中",
+      "price": "1550",
       "unit": "円/kg",
       "note": "",
-      "direction": "",
+      "direction": "UP",
       "hidden": false,
       "top": false,
       "sidebar": true,
@@ -76,10 +76,10 @@
     {
       "category": "",
       "subcategory": "込真鍮",
-      "price": "調整中",
+      "price": "1350/1250",
       "unit": "円/kg",
       "note": "",
-      "direction": "",
+      "direction": "UP",
       "hidden": false,
       "top": false,
       "sidebar": true,
@@ -88,7 +88,7 @@
     {
       "category": "",
       "subcategory": "1本線（A）100（B）60",
-      "price": "調整中",
+      "price": "1530/1510",
       "unit": "円/kg",
       "note": "",
       "direction": "",
@@ -100,7 +100,7 @@
     {
       "category": "",
       "subcategory": "1本線（38㎜）",
-      "price": "調整中",
+      "price": "1260",
       "unit": "円/kg",
       "note": "",
       "direction": "",
@@ -112,7 +112,7 @@
     {
       "category": "",
       "subcategory": "3本線（A）",
-      "price": "調整中",
+      "price": "1060",
       "unit": "円/kg",
       "note": "",
       "direction": "",
@@ -124,7 +124,7 @@
     {
       "category": "",
       "subcategory": "3本線（B）",
-      "price": "調整中",
+      "price": "1020",
       "unit": "円/kg",
       "note": "",
       "direction": "",
@@ -136,7 +136,7 @@
     {
       "category": "",
       "subcategory": "3本線（C）",
-      "price": "調整中",
+      "price": "900",
       "unit": "円/kg",
       "note": "",
       "direction": "",
@@ -148,7 +148,7 @@
     {
       "category": "",
       "subcategory": "Fケーブル",
-      "price": "調整中",
+      "price": "850",
       "unit": "円/kg",
       "note": "",
       "direction": "",
@@ -160,7 +160,7 @@
     {
       "category": "",
       "subcategory": "冷媒管",
-      "price": "調整中",
+      "price": "1010",
       "unit": "円/kg",
       "note": "",
       "direction": "",
@@ -172,7 +172,7 @@
     {
       "category": "",
       "subcategory": "雑線",
-      "price": "調整中",
+      "price": "560",
       "unit": "円/kg",
       "note": "",
       "direction": "",
@@ -184,7 +184,7 @@
     {
       "category": "",
       "subcategory": "雑品（㎏）",
-      "price": "調整中",
+      "price": "250",
       "unit": "円/kg",
       "note": "",
       "direction": "",
@@ -196,7 +196,7 @@
     {
       "category": "",
       "subcategory": "雑品（セット）",
-      "price": "調整中",
+      "price": "7500",
       "unit": "円/セット",
       "note": "",
       "direction": "",
@@ -208,7 +208,7 @@
     {
       "category": "",
       "subcategory": "給湯器",
-      "price": "調整中",
+      "price": "400",
       "unit": "円/kg",
       "note": "",
       "direction": "",
@@ -220,7 +220,7 @@
     {
       "category": "",
       "subcategory": "アルミサッシ",
-      "price": "調整中",
+      "price": "300",
       "unit": "円/kg",
       "note": "",
       "direction": "",
@@ -232,7 +232,7 @@
     {
       "category": "",
       "subcategory": "アルミホイール",
-      "price": "調整中",
+      "price": "370",
       "unit": "円/kg",
       "note": "",
       "direction": "",
@@ -244,7 +244,7 @@
     {
       "category": "",
       "subcategory": "ステンレスA",
-      "price": "調整中",
+      "price": "170",
       "unit": "円/kg",
       "note": "",
       "direction": "",
@@ -256,7 +256,7 @@
     {
       "category": "",
       "subcategory": "アルミ タイヤA",
-      "price": "調整中",
+      "price": "2000",
       "unit": "円/kg",
       "note": "",
       "direction": "",
@@ -268,7 +268,7 @@
     {
       "category": "",
       "subcategory": "アルミ タイヤB",
-      "price": "調整中",
+      "price": "1500",
       "unit": "円/kg",
       "note": "",
       "direction": "",
@@ -280,7 +280,7 @@
     {
       "category": "",
       "subcategory": "バッテリーA",
-      "price": "調整中",
+      "price": "115",
       "unit": "円/kg",
       "note": "",
       "direction": "",
@@ -304,7 +304,7 @@
     {
       "category": "",
       "subcategory": "モーター",
-      "price": "調整中",
+      "price": "120/100",
       "unit": "円/kg",
       "note": "",
       "direction": "",
@@ -316,7 +316,7 @@
     {
       "category": "",
       "subcategory": "鉛",
-      "price": "調整中",
+      "price": "230/150",
       "unit": "円/kg",
       "note": "",
       "direction": "",
@@ -328,7 +328,7 @@
     {
       "category": "",
       "subcategory": "ガスメーター",
-      "price": "調整中",
+      "price": "130",
       "unit": "円/kg",
       "note": "",
       "direction": "",
@@ -340,7 +340,7 @@
     {
       "category": "",
       "subcategory": "トランス",
-      "price": "調整中",
+      "price": "150/110",
       "unit": "円/kg",
       "note": "",
       "direction": "",
@@ -352,7 +352,7 @@
     {
       "category": "",
       "subcategory": "ブレーカー",
-      "price": "調整中",
+      "price": "400",
       "unit": "円/kg",
       "note": "",
       "direction": "",
@@ -364,7 +364,7 @@
     {
       "category": "",
       "subcategory": "基盤A",
-      "price": "調整中",
+      "price": "3000",
       "unit": "円/kg",
       "note": "",
       "direction": "",
@@ -376,7 +376,7 @@
     {
       "category": "",
       "subcategory": "基盤B",
-      "price": "調整中",
+      "price": "2000",
       "unit": "円/kg",
       "note": "",
       "direction": "",
@@ -388,7 +388,7 @@
     {
       "category": "",
       "subcategory": "ハードディスク",
-      "price": "調整中",
+      "price": "100",
       "unit": "円/kg",
       "note": "",
       "direction": "",
@@ -436,7 +436,7 @@
     {
       "category": "",
       "subcategory": "ラジエーター",
-      "price": "調整中",
+      "price": "910",
       "unit": "円/kg",
       "note": "",
       "direction": "",
