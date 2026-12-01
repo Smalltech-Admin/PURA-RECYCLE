@@ -11,6 +11,10 @@ type Size = 'sm' | 'md' | 'lg';
 // - 数字で読めない値（「調整中」「要問合せ」など）は、その文字だけを出す
 // - 空欄なら金額は出さず、単位だけ出す
 // - 税区分（税込・税抜）もシートの値をそのまま。空欄なら出さない
+//
+// どの状態でも「金額を出したときと同じ高さ」を取る。価格の有無でカードの
+// 下端がばらつき、並びがガタつくため。高さは見えない字で確保しているので、
+// 字の大きさを変えても付いてくる（数値を直書きしない）。
 const SIZES: Record<Size, { num: string; unit: string; tax: string; text: string }> = {
   sm: {
     num: 'text-xl md:text-2xl',
@@ -43,9 +47,31 @@ export function PriceTag({
 }) {
   const s = SIZES[size];
 
-  if (loading) return <span className="text-gray-400">...</span>;
+  // 1行目の高さを金額の字の大きさで決める。幅ゼロの字なので見えない。
+  const line1Spacer = (
+    <span className={s.num} aria-hidden="true">
+      {'\u200B'}
+    </span>
+  );
+
+  // 2行目。税区分が無いときも場所だけ取り、1行目だけの状態を作らない。
+  const taxLine = (tax: string) => (
+    <p className={`${s.tax} text-gray-600`}>{tax === '' ? '\u00A0' : `（${tax}）`}</p>
+  );
+
+  const frame = (body: React.ReactNode, tax = '') => (
+    <div className="leading-tight">
+      <p>
+        {line1Spacer}
+        {body}
+      </p>
+      {taxLine(tax)}
+    </div>
+  );
+
+  if (loading) return frame(<span className="text-gray-400">...</span>);
   // シートにその品目の行が無い。単位も税区分も分からないので、何も言わない。
-  if (!price) return null;
+  if (!price) return frame(null);
 
   const unit = String(price.unit ?? '').trim();
   const unitEl = unit ? (
@@ -58,20 +84,19 @@ export function PriceTag({
     // 「調整中」「要問合せ」など。打った文字をそのまま出す。
     // 長い文を書かれても枠からはみ出させない（中身は隠さず折り返す）。
     if (text !== '') {
-      return <span className={`${s.text} font-bold text-orange-500 break-words`}>{text}</span>;
+      return frame(
+        <span className={`${s.text} font-bold text-orange-500 break-words`}>{text}</span>
+      );
     }
     // 価格が空欄。金額は出さず、単位だけ出す。
-    return unitEl;
+    return frame(unitEl);
   }
 
-  const tax = String(price.tax ?? '').trim();
-  return (
-    <div className="leading-tight">
-      <p>
-        <span className={`${s.num} font-bold text-red-600`}>{amount.toLocaleString()}</span>
-        {unitEl}
-      </p>
-      {tax ? <p className={`${s.tax} text-gray-600`}>（{tax}）</p> : null}
-    </div>
+  return frame(
+    <>
+      <span className={`${s.num} font-bold text-red-600`}>{amount.toLocaleString()}</span>
+      {unitEl}
+    </>,
+    String(price.tax ?? '').trim()
   );
 }

@@ -112,10 +112,13 @@ export function TopProductsRow({ products, prices, loading }: Props) {
               style={{ width: `${100 / count}%` }}
               aria-hidden={isClone || undefined}
             >
+              {/* h-full: 並びの箱は flex で高さがそろう（既定の stretch）ので、
+                  カードをその高さまで伸ばす。価格の行数が品目で違っても
+                  カードの下端がばらつかない。 */}
               <Link
                 href={`/nonmetal/${product.id}`}
                 tabIndex={isClone ? -1 : undefined}
-                className="flex flex-col bg-white/90 rounded-none shadow-md overflow-hidden hover:shadow-xl transition-all duration-300 hover:scale-[1.02] border-4"
+                className="flex h-full flex-col bg-white/90 rounded-none shadow-md overflow-hidden hover:shadow-xl transition-all duration-300 hover:scale-[1.02] border-4"
                 style={{ borderColor: 'var(--c-card-border)' }}
               >
                 <div className="relative overflow-hidden h-[130px]">
