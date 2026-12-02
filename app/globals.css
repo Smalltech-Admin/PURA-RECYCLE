@@ -26,6 +26,53 @@ html {
   scroll-behavior: smooth;
 }
 
+/* スマホ（md 未満）ではヘッダーを画面上部に固定している（components/Header.tsx）。
+   固定した分だけ下へ押し出す必要がある場所は、この値を見る。
+   PC（md 以上）はヘッダーが本文と一緒に流れるので 0。
+
+   高さは Header.tsx が実物を測って --header-measured に入れる。
+   ここに書いた 112px は、それが入る前（最初の描画・JSが動かないとき）の控え。
+   手書きの数値だけで済ませると静かにズレる。実際、幅320pxでは社名が折り返して
+   ヘッダーが120pxになり、112pxでは足りなかった。文字を大きくする設定や
+   ロゴの差し替えでも同じことが起きる。
+
+   md の判定は Tailwind の値をそのまま見る。768 と書くと、Tailwind 側の
+   ブレークポイントを変えたときにここだけ取り残される。 */
+:root {
+  --header-offset: var(--header-measured, 112px);
+}
+
+@media (width >= theme(--breakpoint-md)) {
+  :root {
+    --header-offset: 0px;
+  }
+}
+
+/* @utility で登録する。globals.css に素のクラスとして書くとレイヤーの外に出て、
+   Tailwind のユーティリティより常に強くなる。あとから md:top-8 のような指定を
+   足しても、エラーも警告も無く効かなくなる。 */
+
+/* ハッシュで飛ぶ先に付ける（例: /businessinfo#kaitori-houhou・/nonmetal#dou）。
+   固定したヘッダーの下に隠れないようにし、画面の上端にも張り付かせない。 */
+@utility scroll-anchor {
+  scroll-margin-top: calc(var(--header-offset) + 1rem);
+}
+
+/* 画面に貼り付く要素。固定したヘッダーの下から始める。 */
+@utility sticky-below-header {
+  position: sticky;
+  top: calc(var(--header-offset) + 1rem);
+}
+
+/* 開いたスマホのメニュー。固定ヘッダーの下に収め、画面の短い端末や横向きでは
+   メニューの中だけで縦に送れるようにする（下のほうの項目に届かなくなるのを防ぐ）。
+   overscroll-behavior は、端まで送ったときに本文側が動き出すのを止める。 */
+@utility menu-below-header {
+  max-height: calc(100dvh - var(--header-offset));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
 body {
   background: var(--background);
   color: var(--foreground);

@@ -14,7 +14,7 @@ export default function BusinessInfoPage() {
       </h1>
 
       {/* 買取方法 */}
-      <section id="kaitori-houhou" className="mb-12 scroll-mt-8">
+      <section id="kaitori-houhou" className="mb-12 scroll-anchor">
         <h2 className="text-2xl font-bold text-brand-dark mb-6 border-b-2 border-brand pb-2">
           買取方法について
         </h2>
@@ -111,7 +111,7 @@ export default function BusinessInfoPage() {
       </section>
 
       {/* 買取可能商材 */}
-      <section id="available-items" className="mb-12 scroll-mt-8">
+      <section id="available-items" className="mb-12 scroll-anchor">
         <h2 className="text-2xl font-bold text-brand-dark mb-6 border-b-2 border-brand pb-2">
           買取可能取扱い商材
         </h2>
