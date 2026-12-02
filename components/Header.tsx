@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { AppImage as Image } from '@/components/AppImage';
 import { usePathname } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 const NAV_ITEMS = [
   { href: '/', label: 'ホーム' },
@@ -22,6 +22,30 @@ function isActive(pathname: string, href: string) {
 export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const pathname = usePathname();
+  const topRowRef = useRef<HTMLDivElement>(null);
+
+  // 固定ヘッダーの高さを実測して CSS に渡す。ハッシュで飛ぶ先（.scroll-anchor）、
+  // 貼り付く要素（.sticky-below-header）、開いたメニューの高さの上限
+  // （.menu-below-header）が、この値を見ている。
+  //
+  // 数値を手で書くと静かにズレる。幅320pxでは社名が折り返してヘッダーが120pxになり、
+  // 手書きの112pxでは足りなかった。文字を大きくする設定でも同じことが起きる。
+  //
+  // 測るのは常に出ている上段だけ。ヘッダー全体を測ると、メニューを開いた瞬間に
+  // 高さが約520pxへ跳ね、ハッシュの飛び先が画面のはるか下になる。
+  useEffect(() => {
+    const el = topRowRef.current;
+    if (!el) return;
+    const apply = () =>
+      document.documentElement.style.setProperty(
+        '--header-measured',
+        `${Math.round(el.getBoundingClientRect().height)}px`
+      );
+    apply();
+    const observer = new ResizeObserver(apply);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   // ヘッダーを画面上部に固定するかどうかは、画面幅で分ける。
   //
@@ -34,13 +58,17 @@ export function Header() {
   // （.scroll-anchor）と貼り付く要素（.sticky-below-header）がそれを見ている。
   // ここの高さを変えたら、あちらも測り直す。
   //
-  // max-h-dvh / overflow-y-auto は、スマホのメニューを開いたとき（ヘッダーが
-  // 約520pxになる）の備え。画面の短い端末や横向きでは固定したヘッダーが画面に
-  // 収まらず、下のほうの項目が押せなくなるため、ヘッダーの中だけで縦に送れるようにする。
-  // z-50 は、ヘッダーと開いたメニューを本文より前に出すため。
+  // ヘッダー自身には overflow を付けない。片方の軸を visible 以外にすると、
+  // CSS の規則でもう一方も auto になる。幅320pxでは whitespace-nowrap の社名が
+  // 62px はみ出すため、ヘッダーが横スクロールの容器になってしまう
+  // （社名が切れて見え、縦のスワイプもヘッダーに吸われる）。
+  // 画面が短いときの備えは、開いたメニュー側（.menu-below-header）に持たせる。
+  //
+  // z-50 は、ヘッダーと開いたメニューを本文より前に出すため
+  // （下部の固定メニューは z-40 なので、開いたメニューがその上に乗る）。
   return (
-    <header className="bg-white shadow-md sticky top-0 max-h-dvh overflow-y-auto md:relative md:max-h-none md:overflow-visible z-50">
-      <div className="max-w-7xl mx-auto px-4">
+    <header className="bg-white shadow-md sticky top-0 md:relative z-50">
+      <div ref={topRowRef} className="max-w-7xl mx-auto px-4">
         <div className="flex items-center justify-between gap-3 min-h-20 md:min-h-24 py-2">
           <div className="flex items-center gap-2 md:gap-4 min-w-0">
             <Link href="/" className="shrink-0">
@@ -185,7 +213,7 @@ export function Header() {
       </div>
 
       {menuOpen && (
-        <nav className="md:hidden bg-white border-t border-gray-100">
+        <nav className="md:hidden bg-white border-t border-gray-100 menu-below-header">
           <div className="px-4 py-3 border-b border-gray-100 text-left">
             <p className="text-[10px] md:text-xs font-bold text-gray-700 tracking-wider">フリーダイヤル</p>
             <a
