@@ -23,13 +23,23 @@ export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const pathname = usePathname();
 
-  // ヘッダーは画面上部に固定しない（本文と一緒に流れる）。
-  // 固定すると、縦に長いヘッダー（ロゴ＋社名＋電話＋メニューで PC は約145px）が
-  // 常に画面を占める。スマホは下の固定メニューで移動できるので、
-  // 上へ戻らなくても困らない。
-  // z-50 は、開いたスマホのメニューを本文より前に出すために残す。
+  // ヘッダーを画面上部に固定するかどうかは、画面幅で分ける。
+  //
+  // - スマホ（md 未満）: 固定する。閉じた状態で約105pxと低いので本文の邪魔にならず、
+  //   どこまで下がっても電話番号とメニューに手が届く。
+  // - PC（md 以上）: 固定しない（本文と一緒に流れる）。ロゴ＋社名＋電話＋メニューで
+  //   約145pxあり、固定すると常に画面を占める。
+  //
+  // 固定する高さは globals.css の --header-offset が持つ。ハッシュで飛ぶ先
+  // （.scroll-anchor）と貼り付く要素（.sticky-below-header）がそれを見ている。
+  // ここの高さを変えたら、あちらも測り直す。
+  //
+  // max-h-dvh / overflow-y-auto は、スマホのメニューを開いたとき（ヘッダーが
+  // 約520pxになる）の備え。画面の短い端末や横向きでは固定したヘッダーが画面に
+  // 収まらず、下のほうの項目が押せなくなるため、ヘッダーの中だけで縦に送れるようにする。
+  // z-50 は、ヘッダーと開いたメニューを本文より前に出すため。
   return (
-    <header className="bg-white shadow-md relative z-50">
+    <header className="bg-white shadow-md sticky top-0 max-h-dvh overflow-y-auto md:relative md:max-h-none md:overflow-visible z-50">
       <div className="max-w-7xl mx-auto px-4">
         <div className="flex items-center justify-between gap-3 min-h-20 md:min-h-24 py-2">
           <div className="flex items-center gap-2 md:gap-4 min-w-0">

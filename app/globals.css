@@ -26,6 +26,32 @@ html {
   scroll-behavior: smooth;
 }
 
+/* スマホ（md 未満）ではヘッダーを画面上部に固定している（components/Header.tsx）。
+   固定した分だけ下へ押し出す必要がある場所は、この値を見る。
+   PC（md 以上）はヘッダーが本文と一緒に流れるので 0。
+   ヘッダーの高さを変えたら、閉じた状態の高さを測り直してここに書く（現在 約105px）。 */
+:root {
+  --header-offset: 112px;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --header-offset: 0px;
+  }
+}
+
+/* ハッシュで飛ぶ先に付ける（例: /businessinfo#kaitori-houhou・/nonmetal#dou）。
+   固定したヘッダーの下に隠れないようにし、画面の上端にも張り付かせない。 */
+.scroll-anchor {
+  scroll-margin-top: calc(var(--header-offset) + 1rem);
+}
+
+/* 画面に貼り付く要素。固定したヘッダーの下から始める。 */
+.sticky-below-header {
+  position: sticky;
+  top: calc(var(--header-offset) + 1rem);
+}
+
 body {
   background: var(--background);
   color: var(--foreground);

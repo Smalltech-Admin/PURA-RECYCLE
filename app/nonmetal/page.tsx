@@ -13,9 +13,13 @@ import { withBasePath } from '@/lib/basePath';
 export default function NonmetalPage() {
   const { prices, loading } = usePrices();
 
-  // レンダリング後にURLハッシュへスクロール。
-  // ヘッダーは固定していないので、その高さを差し引く必要はない。
-  // 少しだけ余白を取って、対象が画面の上端に張り付かないようにする。
+  // レンダリング後にURLハッシュへスクロール
+  // （サイドバーの品目リンクが /nonmetal#<id> で来る）。
+  // 商品カードは買取価格を取ってから並ぶので、読込が終わるまで待つ。
+  //
+  // 飛び先の余白は .scroll-anchor（globals.css）が持つ。ここで高さを計算しない。
+  // スマホは固定ヘッダーの分を避ける必要があり、同じ計算を2か所に書くと
+  // ヘッダーを直したときに片方だけ取り残される。
   useEffect(() => {
     if (loading) return;
     const hash = window.location.hash;
@@ -23,8 +27,7 @@ export default function NonmetalPage() {
     requestAnimationFrame(() => {
       const el = document.getElementById(hash.slice(1));
       if (!el) return;
-      const top = el.getBoundingClientRect().top + window.scrollY - 16;
-      window.scrollTo({ top, behavior: 'smooth' });
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
   }, [loading]);
 
@@ -83,7 +86,7 @@ export default function NonmetalPage() {
                   key={product.id}
                   id={product.id}
                   href={`/nonmetal/${product.id}`}
-                  className="flex flex-col h-72 bg-white rounded-none shadow-md overflow-hidden transition-all duration-300 hover:shadow-xl hover:scale-[1.03] scroll-mt-8 border-2 border-brand"
+                  className="flex flex-col h-72 bg-white rounded-none shadow-md overflow-hidden transition-all duration-300 hover:shadow-xl hover:scale-[1.03] scroll-anchor border-2 border-brand"
                 >
                   {/* 写真エリア（7） */}
                   <div className="relative overflow-hidden flex-[7] min-h-0">
