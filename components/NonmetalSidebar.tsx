@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { PRODUCTS } from '@/lib/products';
 import { usePrices } from '@/lib/usePrices';
+import { isVisibleItem } from '@/lib/getPrices';
 
 export function NonmetalSidebar({ current }: { current: string }) {
   const [open, setOpen] = useState(false);
@@ -15,7 +16,7 @@ export function NonmetalSidebar({ current }: { current: string }) {
   const items = PRODUCTS.filter((p) => {
     if (loading) return p.sidebar;
     const row = prices.find((pr) => pr.subcategory === p.name);
-    return row !== undefined && !row.hidden && row.sidebar;
+    return isVisibleItem(row) && row.sidebar;
   });
 
   const currentLabel = PRODUCTS.find((i) => i.id === current)?.name || '取扱い品目';

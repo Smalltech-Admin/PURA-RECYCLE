@@ -110,6 +110,23 @@ export function filterByCategory(items: PriceItem[], category: string): PriceIte
 }
 
 /**
+ * その品目を画面に出すか。
+ *
+ * 買取一覧・サイドバー・トップページ上部のカード・品目ページ・サイトマップが、
+ * すべてこの1つを見る。同じ条件を各所に書き写すと、判定を変えたときに
+ * 片方だけ取り残される。実際に app/page.tsx がこの判定を持っておらず、
+ * 「一覧からは消えているのにトップページ上部には残る」状態になっていた。
+ *
+ * シートに行が無い品目（undefined）も出さない。買取価格を出せないうえ、
+ * シートの「非表示にする」では制御できないため。lib/products.ts にあって
+ * シートに行が無い品目が実際に2件あり（並銅・雑品）、一覧から辿れないのに
+ * ページとサイトマップにだけ残っていた。
+ */
+export function isVisibleItem(row: PriceItem | undefined): row is PriceItem {
+  return row !== undefined && !row.hidden;
+}
+
+/**
  * 買取価格の欄は手で打つので、体裁の揺れを先に落としておく。
  *
  * - 全角の数字・記号は半角へ寄せる（「１８６０」「／」も読めるように）

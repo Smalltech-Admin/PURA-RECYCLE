@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next';
-import { PRODUCTS } from '@/lib/products';
+import { getPublishedProducts } from '@/lib/publishedProducts';
 
 export const dynamic = 'force-static';
 
@@ -20,10 +20,11 @@ const STATIC_PAGES = [
 ];
 
 /**
- * 品目ページは lib/products.ts から作る。ここで URL を並べ直さない。
+ * 品目ページは lib/publishedProducts.ts から作る。ここで URL を並べ直さない。
  *
- * app/nonmetal/[id]/page.tsx の generateStaticParams も同じ PRODUCTS から
+ * app/nonmetal/[id]/page.tsx の generateStaticParams も同じ関数から
  * ページを作っているので、この書き方なら sitemap と実在するページが必ず一致する。
+ * シートで非表示にした品目は、ページも作られずサイトマップにも載らない。
  *
  * 以前は URL を手で並べていたため、ページ構成を変えたときに sitemap だけが
  * 取り残されていた（2026-12-01 時点で /machine・/motercar と
@@ -39,7 +40,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: p.priority,
       changeFrequency: p.changeFrequency,
     })),
-    ...PRODUCTS.map((product) => ({
+    ...getPublishedProducts().map((product) => ({
       url: `${SITE_URL}/nonmetal/${product.id}`,
       priority: 0.8,
       changeFrequency: 'weekly' as const,

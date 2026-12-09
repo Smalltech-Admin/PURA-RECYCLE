@@ -9,29 +9,37 @@ import { LineButton } from '@/components/LineButton';
 import { NonmetalSidebar } from '@/components/NonmetalSidebar';
 import { TopProductsRow } from '@/components/TopProductsRow';
 import { usePrices } from '@/lib/usePrices';
+import { isVisibleItem } from '@/lib/getPrices';
 import { PRODUCTS } from '@/lib/products';
 import { withBasePath } from '@/lib/basePath';
 // import { ShineEffect } from '@/components/ShineEffect';
 
-// スプレッドシートのトップ表示フラグが未設定のときに使う既定の3商品
+// スプレッドシートを取得できるまでの間に出す既定の3商品。
+// 取得できたあとはシートの指定だけに従う（下の topProducts）。
 const DEFAULT_TOP_IDS = ['pika', '1gou-a', '2gou'];
 
 export default function HomePage() {
   const { prices, loading } = usePrices();
 
-  // トップ上部の商品：シートの「トップページ上部」のものを全部（一覧非表示とは独立）。
+  // トップ上部の商品：シートで「トップページ上部」を表示にしたものを全部。
   // 3件以下はそのまま並べ、4件以上は TopProductsRow が4秒ごとに送る。
-  // 未設定時は既定の3商品にフォールバック。
+  //
+  // 「非表示にする」を非表示にした品目は出さない。以前は row.top だけを見ており、
+  // 一覧から消した品目がトップページ上部に残った（シートの設定どおりにならない）。
   const flaggedTop = PRODUCTS.filter((p) => {
     const row = prices.find((pr) => pr.subcategory === p.name);
-    return row !== undefined && row.top;
+    return isVisibleItem(row) && row.top;
   });
-  const topProducts =
-    flaggedTop.length > 0
-      ? flaggedTop
-      : DEFAULT_TOP_IDS.map((id) => PRODUCTS.find((p) => p.id === id)).filter(
-          (p): p is (typeof PRODUCTS)[number] => p !== undefined
-        );
+
+  // 既定の3商品を出すのは「まだ取得できていない」間だけ。
+  // 「0件なら既定を出す」にすると、シートで全品目を非表示にしたときに
+  // 既定の3商品が出てしまい、設定を無視することになる。
+  // 取得できないままなら loading は下りないので、既定が出続ける。
+  const topProducts = loading
+    ? DEFAULT_TOP_IDS.map((id) => PRODUCTS.find((p) => p.id === id)).filter(
+        (p): p is (typeof PRODUCTS)[number] => p !== undefined
+      )
+    : flaggedTop;
 
   return (
     <div className="holographic-bg relative">
