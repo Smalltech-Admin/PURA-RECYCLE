@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { UpBadge } from '@/components/UpBadge';
 import { PriceTag } from '@/components/PriceTag';
 import { withBasePath } from '@/lib/basePath';
-import type { PriceItem } from '@/lib/getPrices';
+import { findRow, type PriceItem } from '@/lib/getPrices';
 import type { PRODUCTS } from '@/lib/products';
 
 type Product = (typeof PRODUCTS)[number];
@@ -102,7 +102,7 @@ export function TopProductsRow({ products, prices, loading }: Props) {
         }}
       >
         {track.map((product, i) => {
-          const price = prices.find((p) => p.subcategory === product.name);
+          const price = findRow(prices, product.name);
           // 末尾の複製は読み上げ・タブ移動の対象から外す
           const isClone = rotating && i >= total;
           return (

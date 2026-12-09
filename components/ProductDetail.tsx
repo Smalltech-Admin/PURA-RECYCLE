@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { usePrices } from '@/lib/usePrices';
+import { findRow } from '@/lib/getPrices';
 import { withBasePath } from '@/lib/basePath';
 import { UpBadge } from '@/components/UpBadge';
 import { PriceTag } from '@/components/PriceTag';
@@ -12,7 +13,7 @@ import { PRODUCT_SPECS } from '@/lib/productSpecs';
 export function ProductDetail({ product }: { product: Product }) {
   const { prices, loading } = usePrices();
 
-  const price = prices.find((p) => p.subcategory === product.name);
+  const price = findRow(prices, product.name);
   const notes = PRODUCT_NOTES[product.id];
   const specs = PRODUCT_SPECS[product.id];
 

@@ -1,10 +1,17 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { PRODUCTS } from '@/lib/products';
+import { getPublishedProducts } from '@/lib/publishedProducts';
 import { ProductDetail } from '@/components/ProductDetail';
 
+/**
+ * 作るページは「買取一覧に出ている品目」だけ（lib/publishedProducts.ts）。
+ * ここで PRODUCTS を全件並べると、シートで非表示にした品目のページが
+ * URLを直接開くと見えてしまう。output: 'export' なので、ここに出さなければ
+ * そのURLは404になる。
+ */
 export function generateStaticParams() {
-  return PRODUCTS.map((p) => ({ id: p.id }));
+  return getPublishedProducts().map((p) => ({ id: p.id }));
 }
 
 export async function generateMetadata({
