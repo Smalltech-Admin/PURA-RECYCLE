@@ -54,6 +54,24 @@ export function getPublishedProducts(): Product[] {
   const items = readSnapshot();
   const rowOf = (name: string) => items.find((i) => i.subcategory === name);
 
+  // シートの列が壊れたときの歯止め。
+  //
+  // 「品目名」の見出しを変えると、控えを作る側（scripts/snapshot-sheets.mjs）は
+  // 列を見つけられず、件数は揃っているのに品目名が全部空の控えを書く。
+  // そのまま進むと1件も対応づかず、品目ページを全部消してサイトマップを
+  // 固定ページ6本だけにしてしまう。エラーも出ないので気づけない。
+  //
+  // 「全部非表示にした」（設定）と「1件も対応づかない」（壊れている）は別。
+  // 前者は通し、後者は落とす。
+  const matched = items.filter((i) => PRODUCTS.some((p) => p.name === i.subcategory));
+  if (matched.length === 0) {
+    throw new Error(
+      `${SNAPSHOT_PATH} の品目名が lib/products.ts のどれとも一致しません（控えは${items.length}件）。` +
+        'スプレッドシートの「品目名」列の見出しが変わっていないか確認してください。' +
+        'このまま進めると品目ページを全部消してしまうため止めます。'
+    );
+  }
+
   const published = PRODUCTS.filter((p) => isVisibleItem(rowOf(p.name)));
 
   // 除外の理由を分けて出す。「非表示にした」と「シートに行が無い」は別のことで、
