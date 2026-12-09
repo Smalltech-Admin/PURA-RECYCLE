@@ -10,7 +10,7 @@
  * 取得を1回にまとめたうえで、保険としてこの控えを用意した。
  */
 
-import { writeFileSync } from 'fs';
+import { readFileSync, writeFileSync } from 'fs';
 import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
 
@@ -21,6 +21,36 @@ const NEWS_PATH = resolve(__dirname, '../public/data/news.json');
 
 const CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET}/export?format=csv`;
 const NEWS_CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET}/export?format=csv&gid=1149519436`;
+
+/**
+ * 中身が変わっていなければ書かない。
+ *
+ * 毎回 fetchedAt だけを書き換えていると、ファイルは走るたびに必ず変わる。
+ * このスクリプトは1日4回走るので、「控えが変わった回だけコミットする」判定が
+ * 常に真になり、中身が同じまま毎日4回デプロイすることになる。
+ *
+ * そのため fetchedAt は「最後に取りに行った時刻」ではなく
+ * 「最後に中身が変わった時刻」を持つ。どこからも読んでいない値なので、
+ * 画面への影響は無い。
+ */
+function writeIfChanged(path, items, label) {
+  let prev = null;
+  try {
+    prev = JSON.parse(readFileSync(path, 'utf-8')).items;
+  } catch {
+    // まだ無い・壊れている。そのまま書く。
+  }
+  if (prev && JSON.stringify(prev) === JSON.stringify(items)) {
+    console.log(`${label} は前回と同じでした (${items.length}件)。控えはそのままにします。`);
+    return;
+  }
+  writeFileSync(
+    path,
+    JSON.stringify({ fetchedAt: new Date().toISOString(), items }, null, 2),
+    'utf-8'
+  );
+  console.log(`${label} を更新しました (${items.length}件)`);
+}
 
 function parseCSVLine(line) {
   const result = [];
@@ -108,12 +138,7 @@ async function main() {
     process.exit(1);
   }
 
-  writeFileSync(
-    PRICES_PATH,
-    JSON.stringify({ fetchedAt: new Date().toISOString(), items }, null, 2),
-    'utf-8'
-  );
-  console.log(`prices.json を更新しました (${items.length}件)`);
+  writeIfChanged(PRICES_PATH, items, 'prices.json');
 
   await snapshotNews();
 }
@@ -139,12 +164,7 @@ async function snapshotNews() {
     return;
   }
 
-  writeFileSync(
-    NEWS_PATH,
-    JSON.stringify({ fetchedAt: new Date().toISOString(), items }, null, 2),
-    'utf-8'
-  );
-  console.log(`news.json を更新しました (${items.length}件)`);
+  writeIfChanged(NEWS_PATH, items, 'news.json');
 }
 
 main().catch((e) => {

@@ -43,9 +43,12 @@ jobs:
           SKIP_CROSS_CHECK: ${{ inputs.skip_cross_check }}
         run: node scripts/scrape-tatene.mjs
 
-      # 買取価格の控え。画面は普段スプレッドシートを直接読むが、
-      # 応答が遅い日・届かない日に空白を出さないための保険。
-      # 失敗しても建値の更新と配信は止めない。
+      # 買取価格の控え。2つの役目がある。
+      #  1. 画面は普段スプレッドシートを直接読むが、応答が遅い日・届かない日に
+      #     空白を出さないための保険
+      #  2. ビルドがこれを読んで、品目ページとサイトマップを絞る
+      #     （シートで非表示にした品目のページを作らない。lib/publishedProducts.ts）
+      # 失敗しても建値の更新と配信は止めない。前回の控えがそのまま使われる。
       - name: Snapshot sheet data
         continue-on-error: true
         run: node scripts/snapshot-sheets.mjs
@@ -59,11 +62,18 @@ jobs:
       # 状態ファイル（最後に確認できた日時）は走るたびに変わるため、
       # そのままだと1日4コミット・4デプロイになる。
       #
-      # 残すのは次の3つだけ。
+      # 残すのは次の4つだけ。
       #   - 建値が動いた回（公開内容が変わるので必ず残す）
       #   - 取得に失敗した回（あとから原因を追えるように残す）
+      #   - 買取価格・お知らせの控えが変わった回（公開内容が変わる。
+      #     クライアントがシートを直した回がこれ）
       #   - その日の最初の確認（最終確認の記録。リポジトリに毎日活動が生まれ、
       #     GitHub が60日間の無活動で scheduled workflow を止めるのも防げる）
+      #
+      # 2026-12-08 まで、git add が建値の2ファイルだけだった。
+      # 控えは毎日作られて毎日捨てられており、1週間古いまま13品目が実際と
+      # 違っていた（ピカ線 1980 に対し実際は 1960）。
+      # スプレッドシートの応答が遅い日に、実際より高い買取価格を出す状態だった。
       #
       # 日付はUTCで比べる。実行はすべて 00:05〜07:05 UTC に収まるので、
       # この範囲ではUTCの日付と日本時間の日付が一致する。
@@ -74,7 +84,15 @@ jobs:
           set -euo pipefail
           git config user.name "Takumi Higashiyama"
           git config user.email "atozist@gmail.com"
-          git add public/data/tatene.json public/data/tatene-status.json
+          # 控えが変わったかを staging の前に見る。
+          # prices.json は「中身が変わった回だけ」書き換わる
+          # （scripts/snapshot-sheets.mjs の writeIfChanged）ので、
+          # ファイルが変わったこと自体が「シートが直された」の合図になる。
+          SHEET_CHANGED=
+          git diff --quiet public/data/prices.json public/data/news.json || SHEET_CHANGED=true
+
+          git add public/data/tatene.json public/data/tatene-status.json \
+                  public/data/prices.json public/data/news.json
           if git diff --cached --quiet; then
             echo "変更なし。コミットしません。"
             exit 0
@@ -88,11 +106,14 @@ jobs:
             git commit -m "chore: 建値の取得に一部失敗（${{ steps.scrape.outputs.failed }}） $(date +'%Y-%m-%d')"
           elif [ "${{ steps.changes.outputs.changed }}" = "true" ]; then
             git commit -m "chore: 建値データを自動更新 $(date +'%Y-%m-%d')"
+          elif [ -n "$SHEET_CHANGED" ]; then
+            git commit -m "chore: 買取価格の控えを更新 $(date +'%Y-%m-%d')"
           elif [ "$PREV_DATE" != "$TODAY" ]; then
             git commit -m "chore: 建値の取得を確認（改定なし） $(date +'%Y-%m-%d')"
           else
             echo "改定なし。本日分の確認は記録済みのため、コミットしません。"
-            git restore --staged public/data/tatene.json public/data/tatene-status.json
+            git restore --staged public/data/tatene.json public/data/tatene-status.json \
+                                 public/data/prices.json public/data/news.json
             exit 0
           fi
           git push

@@ -96,6 +96,27 @@ jobs:
             console.log("公開中の建値はリポジトリと一致: " + repo);
           '
 
+          # 買取価格の控えも同じく照合する。ビルドはこれを読んで品目ページと
+          # サイトマップを絞る（lib/publishedProducts.ts）ため、公開中の控えが
+          # リポジトリとずれると「一覧に出ている品目のページが無い」状態になりうる。
+          curl -fsS --retry 3 --retry-delay 5 "${PAGE_URL}data/prices.json" -o published-prices.json
+          node -e '
+            const fs = require("fs");
+            const key = (p) =>
+              JSON.parse(fs.readFileSync(p, "utf-8")).items
+                .map((x) => [x.subcategory, x.price, x.hidden, x.top, x.sidebar].join(":"))
+                .join(" / ");
+            const published = key("published-prices.json");
+            const repo = key("public/data/prices.json");
+            if (published !== repo) {
+              console.log("::error::公開中の買取価格の控えがリポジトリと一致しません");
+              console.log("公開中    : " + published);
+              console.log("リポジトリ: " + repo);
+              process.exit(1);
+            }
+            console.log("公開中の買取価格の控えはリポジトリと一致: " + published.split(" / ").length + "件");
+          '
+
           curl -fsS "${PAGE_URL}" -o index.html
           # src 属性の値ごと取る。'/_next/...' だけを探すと
           # '/PURA-RECYCLE/_next/...' の途中に一致して接頭辞を落とし、
