@@ -9,7 +9,7 @@ import { LineButton } from '@/components/LineButton';
 import { NonmetalSidebar } from '@/components/NonmetalSidebar';
 import { TopProductsRow } from '@/components/TopProductsRow';
 import { usePrices } from '@/lib/usePrices';
-import { isVisibleItem } from '@/lib/getPrices';
+import { findRow, isVisibleItem } from '@/lib/getPrices';
 import { PRODUCTS } from '@/lib/products';
 import { withBasePath } from '@/lib/basePath';
 // import { ShineEffect } from '@/components/ShineEffect';
@@ -27,15 +27,22 @@ export default function HomePage() {
   // 「非表示にする」を非表示にした品目は出さない。以前は row.top だけを見ており、
   // 一覧から消した品目がトップページ上部に残った（シートの設定どおりにならない）。
   const flaggedTop = PRODUCTS.filter((p) => {
-    const row = prices.find((pr) => pr.subcategory === p.name);
+    const row = findRow(prices, p.name);
     return isVisibleItem(row) && row.top;
   });
 
-  // 既定の3商品を出すのは「まだ取得できていない」間だけ。
-  // 「0件なら既定を出す」にすると、シートで全品目を非表示にしたときに
-  // 既定の3商品が出てしまい、設定を無視することになる。
-  // 取得できないままなら loading は下りないので、既定が出続ける。
-  const topProducts = loading
+  // 「まだ分からない」と「シートが0件だと言っている」を分ける。
+  //
+  // 既定の3商品を出すのは分からない間だけ。「0件なら既定を出す」にすると、
+  // シートで全品目を非表示にしたときに既定が出てしまい、設定を無視する。
+  //
+  // loading だけで判断しない。それは usePrices が「取得できなければ loading を
+  // 下ろさない」ことに頼ることになり、あちらに catch やタイムアウトが入った日に、
+  // トップの主役の枠が無言で空になる。prices が空かどうかも併せて見る。
+  // シートから0件が返ることはない（lib/sheetSource.ts は空を配らない）ので、
+  // 空＝まだ届いていない。
+  const unknown = loading || prices.length === 0;
+  const topProducts = unknown
     ? DEFAULT_TOP_IDS.map((id) => PRODUCTS.find((p) => p.id === id)).filter(
         (p): p is (typeof PRODUCTS)[number] => p !== undefined
       )

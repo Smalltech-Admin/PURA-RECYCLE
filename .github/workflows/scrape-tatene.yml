@@ -50,6 +50,7 @@ jobs:
       #     （シートで非表示にした品目のページを作らない。lib/publishedProducts.ts）
       # 失敗しても建値の更新と配信は止めない。前回の控えがそのまま使われる。
       - name: Snapshot sheet data
+        id: snapshot
         continue-on-error: true
         run: node scripts/snapshot-sheets.mjs
 
@@ -80,16 +81,16 @@ jobs:
       - name: Commit and push
         id: commit
         if: ${{ !cancelled() }}
+        env:
+          # ${{ }} を run: の中へ直接展開しない。展開はシェルに渡る前に起きるので、
+          # 値に引用符や改行が混ざるとコマンドとして解釈される。
+          # このジョブは contents: write を持つため、入口を env に固定しておく。
+          TATENE_FAILED: ${{ steps.scrape.outputs.failed }}
+          TATENE_CHANGED: ${{ steps.changes.outputs.changed }}
         run: |
           set -euo pipefail
           git config user.name "Takumi Higashiyama"
           git config user.email "atozist@gmail.com"
-          # 控えが変わったかを staging の前に見る。
-          # prices.json は「中身が変わった回だけ」書き換わる
-          # （scripts/snapshot-sheets.mjs の writeIfChanged）ので、
-          # ファイルが変わったこと自体が「シートが直された」の合図になる。
-          SHEET_CHANGED=
-          git diff --quiet public/data/prices.json public/data/news.json || SHEET_CHANGED=true
 
           git add public/data/tatene.json public/data/tatene-status.json \
                   public/data/prices.json public/data/news.json
@@ -98,24 +99,46 @@ jobs:
             exit 0
           fi
 
+          # 控えが変わったかは、staging したあとに --cached で見る。
+          # 作業ツリーとの比較（git diff <path>）では、まだ追跡されていない
+          # ファイルが差分に出ない。控えが一度失われた状態から復旧する回に、
+          # 新しい控えを「変わっていない」と見なして捨てることになる
+          # （2026-12-08 まで起きていた事故と同じ形）。
+          SHEET_CHANGED=
+          if ! git diff --cached --quiet -- public/data/prices.json public/data/news.json; then
+            SHEET_CHANGED=true
+          fi
+
           PREV_DATE=$(git show HEAD:public/data/tatene-status.json 2>/dev/null \
             | sed -n 's/.*"checkedAt": *"\([0-9][0-9-]*\)T.*/\1/p' | head -1 || true)
           TODAY=$(date -u +%F)
 
-          if [ -n "${{ steps.scrape.outputs.failed }}" ]; then
-            git commit -m "chore: 建値の取得に一部失敗（${{ steps.scrape.outputs.failed }}） $(date +'%Y-%m-%d')"
-          elif [ "${{ steps.changes.outputs.changed }}" = "true" ]; then
-            git commit -m "chore: 建値データを自動更新 $(date +'%Y-%m-%d')"
-          elif [ -n "$SHEET_CHANGED" ]; then
-            git commit -m "chore: 買取価格の控えを更新 $(date +'%Y-%m-%d')"
-          elif [ "$PREV_DATE" != "$TODAY" ]; then
-            git commit -m "chore: 建値の取得を確認（改定なし） $(date +'%Y-%m-%d')"
-          else
-            echo "改定なし。本日分の確認は記録済みのため、コミットしません。"
-            git restore --staged public/data/tatene.json public/data/tatene-status.json \
-                                 public/data/prices.json public/data/news.json
-            exit 0
+          # 何があった回かを記録に残す。あとから「いつ買取価格が変わったか」を
+          # 追う材料はコミット履歴しかないので、択一にせず当たったものを並べる。
+          MSG=
+          if [ -n "${TATENE_FAILED}" ]; then
+            MSG="建値の取得に一部失敗（${TATENE_FAILED}）"
+          elif [ "${TATENE_CHANGED}" = "true" ]; then
+            MSG="建値データを自動更新"
           fi
+          if [ -n "${SHEET_CHANGED}" ]; then
+            if [ -n "${MSG}" ]; then
+              MSG="${MSG}／買取価格の控えも更新"
+            else
+              MSG="買取価格の控えを更新"
+            fi
+          fi
+          if [ -z "${MSG}" ]; then
+            if [ "${PREV_DATE}" != "${TODAY}" ]; then
+              MSG="建値の取得を確認（改定なし）"
+            else
+              echo "改定なし。本日分の確認は記録済みのため、コミットしません。"
+              git reset
+              exit 0
+            fi
+          fi
+
+          git commit -m "chore: ${MSG} $(date +'%Y-%m-%d')"
           git push
           echo "committed=true" >> $GITHUB_OUTPUT
 
@@ -133,12 +156,26 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: gh workflow run deploy.yml --ref main
 
+      # 控えを取れなかった回も、配信を済ませてからジョブを落とす。
+      # continue-on-error のまま素通りさせると、控えが古いまま固まっていることに
+      # 誰も気づけない。2026-12-08 まで8日古かったのが、まさにその形だった。
+      # 控えが固まると、スプレッドシートが遅い日に古い買取価格を出し、
+      # 品目ページとサイトマップも更新されなくなる。
+      - name: Fail if the sheet snapshot could not be taken
+        if: ${{ !cancelled() && steps.snapshot.outcome == 'failure' }}
+        run: |
+          echo "::error::買取価格の控え（public/data/prices.json）を取得できませんでした。"
+          echo "スプレッドシートの公開設定・URL・scripts/snapshot-sheets.mjs を確認してください。"
+          exit 1
+
       # 取得に失敗した金属があればここでジョブを落とす。
       # スクレイパ側で exit 1 すると、取得できた金属の更新と上のデプロイまで止まる。
       # 配信を済ませてから落とすことで、GitHub からオーナーへ失敗メールが飛ぶ。
       - name: Fail if any metal could not be scraped
         if: ${{ steps.scrape.outputs.failed != '' }}
+        env:
+          TATENE_FAILED: ${{ steps.scrape.outputs.failed }}
         run: |
-          echo "建値の取得に失敗: ${{ steps.scrape.outputs.failed }}"
+          echo "建値の取得に失敗: ${TATENE_FAILED}"
           echo "取得元ページの構造が変わった可能性があります。scripts/scrape-tatene.mjs を確認してください。"
           exit 1

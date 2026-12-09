@@ -100,21 +100,28 @@ jobs:
           # サイトマップを絞る（lib/publishedProducts.ts）ため、公開中の控えが
           # リポジトリとずれると「一覧に出ている品目のページが無い」状態になりうる。
           curl -fsS --retry 3 --retry-delay 5 "${PAGE_URL}data/prices.json" -o published-prices.json
+          # 食い違った品目だけを出す。全件を並べると赤いログが長くなり、読まれなくなる。
           node -e '
             const fs = require("fs");
-            const key = (p) =>
-              JSON.parse(fs.readFileSync(p, "utf-8")).items
-                .map((x) => [x.subcategory, x.price, x.hidden, x.top, x.sidebar].join(":"))
-                .join(" / ");
-            const published = key("published-prices.json");
-            const repo = key("public/data/prices.json");
-            if (published !== repo) {
-              console.log("::error::公開中の買取価格の控えがリポジトリと一致しません");
-              console.log("公開中    : " + published);
-              console.log("リポジトリ: " + repo);
+            const load = (p) =>
+              JSON.parse(fs.readFileSync(p, "utf-8")).items.map((x) =>
+                [x.subcategory, x.price, x.hidden, x.top, x.sidebar].join(":")
+              );
+            const pub = load("published-prices.json");
+            const repo = load("public/data/prices.json");
+            const diff = [];
+            for (let i = 0; i < Math.max(pub.length, repo.length); i++) {
+              if (pub[i] !== repo[i]) {
+                diff.push("  リポジトリ " + (repo[i] || "(無し)") + "  /  公開中 " + (pub[i] || "(無し)"));
+              }
+            }
+            if (diff.length > 0) {
+              console.log("::error::公開中の買取価格の控えがリポジトリと一致しません（" + diff.length + "件）");
+              diff.slice(0, 5).forEach((d) => console.log(d));
+              if (diff.length > 5) console.log("  ほか " + (diff.length - 5) + "件");
               process.exit(1);
             }
-            console.log("公開中の買取価格の控えはリポジトリと一致: " + published.split(" / ").length + "件");
+            console.log("公開中の買取価格の控えはリポジトリと一致: " + repo.length + "件");
           '
 
           curl -fsS "${PAGE_URL}" -o index.html

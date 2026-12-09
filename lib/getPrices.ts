@@ -127,6 +127,36 @@ export function isVisibleItem(row: PriceItem | undefined): row is PriceItem {
 }
 
 /**
+ * 品目名を突き合わせるための正規化。
+ *
+ * 品目名はクライアントが手で打つので、見た目が同じでも別の文字になる。
+ * 全角半角（１本線 / 1本線）、単位記号（㎏ / kg）、括弧（（） / ()）、
+ * 前後の空白、macOS で入力したときの濁点の分かれ方（NFD）。
+ */
+function normalizeName(name: unknown): string {
+  return String(name ?? '').normalize('NFKC').trim();
+}
+
+/**
+ * 品目名でシートの行を探す。
+ *
+ * 一覧・サイドバー・トップページ上部・品目ページ・サイトマップが、すべてこれを使う。
+ * 突合を各所に書くと、片側だけ正規化が効いて食い違う。
+ *
+ * 2026-12-08 から、この突合が「品目ページが存在するか」まで決めるようになった
+ * （lib/publishedProducts.ts）。ずれると「一覧には出るのにページが404」、
+ * あるいは「ページはあるのに一覧から辿れない」になる。どちらも気づきにくい。
+ */
+export function findRow(items: PriceItem[], name: string): PriceItem | undefined {
+  return items.find((i) => sameItemName(i.subcategory, name));
+}
+
+/** 2つの品目名が同じものを指すか。findRow と同じ基準で比べる。 */
+export function sameItemName(a: unknown, b: unknown): boolean {
+  return normalizeName(a) === normalizeName(b);
+}
+
+/**
  * 買取価格の欄は手で打つので、体裁の揺れを先に落としておく。
  *
  * - 全角の数字・記号は半角へ寄せる（「１８６０」「／」も読めるように）

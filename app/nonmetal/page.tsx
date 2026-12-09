@@ -4,7 +4,7 @@ import { useEffect } from 'react';
 import Link from 'next/link';
 import { AppImage as Image } from '@/components/AppImage';
 import { usePrices } from '@/lib/usePrices';
-import { isVisibleItem } from '@/lib/getPrices';
+import { findRow, isVisibleItem } from '@/lib/getPrices';
 import { NonmetalSidebar } from '@/components/NonmetalSidebar';
 import { UpBadge } from '@/components/UpBadge';
 import { PriceTag } from '@/components/PriceTag';
@@ -33,14 +33,12 @@ export default function NonmetalPage() {
   }, [loading]);
 
   function findPrice(productName: string) {
-    return prices.find((p) => p.subcategory === productName);
+    return findRow(prices, productName);
   }
 
   // 表示する商品。判定は lib/getPrices.ts の isVisibleItem が持つ。
   // ここに条件を書き写さない（書き写すと片方だけ取り残される）。
-  const visibleProducts = PRODUCTS.filter((p) =>
-    isVisibleItem(prices.find((pr) => pr.subcategory === p.name))
-  );
+  const visibleProducts = PRODUCTS.filter((p) => isVisibleItem(findRow(prices, p.name)));
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-6">
