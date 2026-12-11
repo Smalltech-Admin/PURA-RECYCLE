@@ -42,10 +42,13 @@ export default function NonmetalPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-6">
-      {/* バナー画像にタイトル文字が含まれるため、ページ見出しは非表示（SEO用にsr-onlyで残す） */}
-      <h1 className="sr-only">非鉄金属買取</h1>
-      {/* <h1
-        className="text-4xl md:text-5xl font-black mb-8 text-center"
+      {/* 見出しは文字で出す。
+          以前のバナー（hero-banner.jpg）は「非鉄金属買取」の文字が画像に
+          焼き込まれていたため、この見出しを sr-only で隠していた。
+          ヤードの写真に差し替えて文字が無くなったので、文字で出し直している。
+          画像に文字を戻すときは、ここも一緒に戻す。 */}
+      <h1
+        className="text-4xl md:text-5xl font-black mb-4 text-center"
         style={{
           color: '#111111',
           WebkitTextStroke: '3.5px #FACC15',
@@ -54,12 +57,14 @@ export default function NonmetalPage() {
         }}
       >
         非鉄金属買取
-      </h1> */}
-      {/* ヘッダー画像（モバイルは横幅いっぱい・PCは中央） */}
+      </h1>
+      {/* ヘッダー画像（モバイルは横幅いっぱい・PCは中央）。
+          トップページ（app/page.tsx）のヒーローと同じファイルを指している。
+          差し替えるときは両方の見え方を確認する。 */}
       <div className="mb-6 -mx-4 md:mx-auto md:max-w-5xl">
         <Image
-          src="/images/hero-banner.jpg"
-          alt="非鉄金属買取 高価買取！安心・信頼のリサイクルパートナー"
+          src="/images/top-yard.jpg"
+          alt="株式会社プラ・リサイクルのヤード外観。ピカ銅・上銅・砲金・VA線の買取看板"
           width={1020}
           height={552}
           className="rounded-none w-full h-auto"
