@@ -100,3 +100,36 @@ macOS の濁点）。`lib/getPrices.ts` の `findRow` が一手に引き受け�
 控えの `hidden` が真偽値でなくなっている。そのまま進むと
 <strong>非表示にした品目が全部表示に戻る</strong>ため落としている。
 `scripts/snapshot-sheets.mjs` を確認する。
+
+## 年末年始など、臨時の休業を知らせるとき
+
+掲示の画像を貼るだけでは足りない。<strong>トップページの営業カレンダーは時刻しか見ていない</strong>ため、
+何もしなければ休業日の午前10時に「営業中」と出る。掲示のすぐ横で矛盾し、
+利用者は閉まっているヤードへ来てしまう。
+
+<strong>必ず2つ対で直す。</strong>
+
+| 直すところ | 何を持つか |
+|---|---|
+| `components/HolidayNotice.tsx` | 掲示の画像と代替テキスト |
+| `components/TodayCalendar.tsx` の `SPECIAL_DAYS` | 休業日と、閉める時刻が早い日 |
+
+`SPECIAL_DAYS` に日付を入れると、その日は「休業日」（赤）と出る。
+`closeAt` を入れた日は、その時刻で「営業時間外」に変わる（年内最終営業など）。
+
+### 掲示を取り下げるとき
+
+期間が過ぎたら次を消す。`HolidayNotice` を grep すれば出てくる。
+
+- `components/HolidayNotice.tsx`
+- `app/page.tsx` の呼び出し2箇所（モバイル用・PC用）
+- `public/images/notice-*.jpg`
+- `components/TodayCalendar.tsx` の `SPECIAL_DAYS` の中身
+
+自動では消えない。静的書き出しのため日付で出し分けるとビルド時と閲覧時で
+食い違い、画面がちらつく。<strong>手で消す前提にしている。</strong>
+
+### 確かめ方
+
+Playwright の `page.clock` で日付を動かし、休業日・年内最終営業日の前後・
+通常営業の再開日で表示が変わることを見る。時刻の境目（17時・19時）も見る。
