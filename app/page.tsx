@@ -52,8 +52,9 @@ export default function HomePage() {
   return (
     <div className="holographic-bg relative">
       {/* ===== ヒーローセクション（モバイル専用） =====
-           この写真は非鉄金属買取ページ（app/nonmetal/page.tsx）のヘッダーと
-           同じファイル。差し替えるときは両方の見え方を確認する。 */}
+           この写真は非鉄金属買取ページ（app/nonmetal/page.tsx）のヘッダーと、
+           リンクを貼ったときのプレビュー（app/layout.tsx の openGraph）でも
+           使っている。差し替えるときは3箇所の見え方を確認する。 */}
       <section className="md:hidden">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img

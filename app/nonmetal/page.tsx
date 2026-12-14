@@ -59,8 +59,9 @@ export default function NonmetalPage() {
         非鉄金属買取
       </h1>
       {/* ヘッダー画像（モバイルは横幅いっぱい・PCは中央）。
-          トップページ（app/page.tsx）のヒーローと同じファイルを指している。
-          差し替えるときは両方の見え方を確認する。 */}
+          トップページ（app/page.tsx）のヒーローと、リンクを貼ったときの
+          プレビュー（app/layout.tsx の openGraph）と同じファイルを指している。
+          差し替えるときは3箇所の見え方を確認する。 */}
       <div className="mb-6 -mx-4 md:mx-auto md:max-w-5xl">
         <Image
           src="/images/top-yard.jpg"
