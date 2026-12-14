@@ -8,6 +8,7 @@ import { TodayCalendar } from '@/components/TodayCalendar';
 import { LineButton } from '@/components/LineButton';
 import { NonmetalSidebar } from '@/components/NonmetalSidebar';
 import { TopProductsRow } from '@/components/TopProductsRow';
+import { HolidayNotice } from '@/components/HolidayNotice';
 import { usePrices } from '@/lib/usePrices';
 import { findRow, isVisibleItem } from '@/lib/getPrices';
 import { PRODUCTS } from '@/lib/products';
@@ -77,10 +78,16 @@ export default function HomePage() {
           <div className="md:col-start-3 md:row-start-1 order-1 md:order-none md:h-full">
             <TodayCalendar />
           </div>
-          {/* 買取一覧ボタン（モバイルのみ・3番目） */}
+          {/* 年末年始のお知らせ（モバイルのみ・3番目）。
+              買取一覧ボタンのすぐ上に出す。2027-01-05 を過ぎたら消す
+              （components/HolidayNotice.tsx の取り下げ手順）。 */}
+          <div className="md:hidden order-3">
+            <HolidayNotice />
+          </div>
+          {/* 買取一覧ボタン（モバイルのみ・4番目） */}
           <Link
             href="/nonmetal"
-            className="md:hidden order-3 bg-brand text-[color:var(--c-on-brand)] font-black text-center py-4 rounded-none hover:bg-brand-dark transition-colors text-2xl"
+            className="md:hidden order-4 bg-brand text-[color:var(--c-on-brand)] font-black text-center py-4 rounded-none hover:bg-brand-dark transition-colors text-2xl"
           >
             買取一覧はこちら！
           </Link>
@@ -176,6 +183,11 @@ export default function HomePage() {
           <div className="space-y-4 min-w-0 overflow-hidden">
             {/* バナー画像エリア */}
             <div className="space-y-2">
+              {/* 年末年始のお知らせ（PCのみ）。買取一覧バナーのすぐ上に出す。
+                  2027-01-05 を過ぎたら消す。 */}
+              <div className="hidden md:block">
+                <HolidayNotice />
+              </div>
               {/* 買取一覧バナーリンク */}
               <Link
                 href="/nonmetal"
