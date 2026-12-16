@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-11T04:20:27.581Z",
+  "fetchedAt": "2026-12-16T07:14:12.646Z",
   "items": [
     {
       "category": "",
@@ -40,7 +40,7 @@
     {
       "category": "",
       "subcategory": "2号銅",
-      "price": "1860/1760",
+      "price": "1850/1760",
       "unit": "円/kg",
       "note": "",
       "direction": "非表示",
@@ -52,7 +52,7 @@
     {
       "category": "",
       "subcategory": "砲金",
-      "price": "1860",
+      "price": "1830",
       "unit": "円/kg",
       "note": "",
       "direction": "非表示",
@@ -64,7 +64,7 @@
     {
       "category": "",
       "subcategory": "込砲金",
-      "price": "1570",
+      "price": "1560",
       "unit": "円/kg",
       "note": "",
       "direction": "非表示",
@@ -76,7 +76,7 @@
     {
       "category": "",
       "subcategory": "込真鍮",
-      "price": "1340/1240",
+      "price": "1310/1210",
       "unit": "円/kg",
       "note": "",
       "direction": "非表示",
@@ -88,7 +88,7 @@
     {
       "category": "",
       "subcategory": "1本線（A）100（B）60",
-      "price": "1540/1520",
+      "price": "1520/1500",
       "unit": "円/kg",
       "note": "",
       "direction": "非表示",
@@ -112,7 +112,7 @@
     {
       "category": "",
       "subcategory": "3本線（A）",
-      "price": "1100",
+      "price": "1080",
       "unit": "円/kg",
       "note": "",
       "direction": "非表示",
@@ -136,7 +136,7 @@
     {
       "category": "",
       "subcategory": "3本線（C）",
-      "price": "890",
+      "price": "880",
       "unit": "円/kg",
       "note": "",
       "direction": "非表示",
@@ -148,7 +148,7 @@
     {
       "category": "",
       "subcategory": "Fケーブル",
-      "price": "850",
+      "price": "830",
       "unit": "円/kg",
       "note": "",
       "direction": "非表示",
@@ -160,7 +160,7 @@
     {
       "category": "",
       "subcategory": "冷媒管",
-      "price": "1020",
+      "price": "1000",
       "unit": "円/kg",
       "note": "",
       "direction": "非表示",
