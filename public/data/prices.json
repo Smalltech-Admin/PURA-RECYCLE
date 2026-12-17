@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-16T07:14:12.646Z",
+  "fetchedAt": "2026-12-17T00:27:50.987Z",
   "items": [
     {
       "category": "",
@@ -304,7 +304,7 @@
     {
       "category": "",
       "subcategory": "モーター",
-      "price": "120/100",
+      "price": "120",
       "unit": "円/kg",
       "note": "",
       "direction": "非表示",
@@ -448,7 +448,7 @@
     {
       "category": "",
       "subcategory": "ガラ携帯",
-      "price": "調整中",
+      "price": "3000",
       "unit": "円/kg",
       "note": "",
       "direction": "非表示",
@@ -460,7 +460,7 @@
     {
       "category": "",
       "subcategory": "黒モーター",
-      "price": "調整中",
+      "price": "100",
       "unit": "円/kg",
       "note": "",
       "direction": "非表示",
@@ -472,7 +472,7 @@
     {
       "category": "",
       "subcategory": "メモリー",
-      "price": "調整中",
+      "price": "5500",
       "unit": "円/kg",
       "note": "",
       "direction": "非表示",
