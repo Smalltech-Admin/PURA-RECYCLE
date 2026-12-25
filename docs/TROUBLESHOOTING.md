@@ -122,12 +122,24 @@ macOS の濁点）。`lib/getPrices.ts` の `findRow` が一手に引き受け�
 期間が過ぎたら次を消す。`HolidayNotice` を grep すれば出てくる。
 
 - `components/HolidayNotice.tsx`
-- `app/page.tsx` の呼び出し2箇所（モバイル用・PC用）
-- `public/images/notice-*.jpg`
-- `components/TodayCalendar.tsx` の `SPECIAL_DAYS` の中身
+- `app/page.tsx` の呼び出し2箇所（モバイル用・PC用）。モバイル側を消したら、
+  下にある要素の `order-N` を1つずつ繰り上げる
+- `public/images/notice-nenmatsu-nenshi-<年>.jpg`
+- `components/TodayCalendar.tsx` の `SPECIAL_DAYS` の中身（枠組みは残す）
 
 自動では消えない。静的書き出しのため日付で出し分けるとビルド時と閲覧時で
 食い違い、画面がちらつく。<strong>手で消す前提にしている。</strong>
+
+<strong>`public/images/notice-*.jpg` をまとめて消さない。</strong> 掲示は休業の案内だけとは限らず、
+期間の違うものが同時に載る。2026年末はプレゼント企画（12/25〜12/30・`PresentNotice`）と
+休業の案内（〜2027-01-05・`HolidayNotice`）が並んでいて、<strong>取り下げる日が6日ずれていた</strong>。
+消すときは、その掲示の部品が参照している画像だけを消す。
+
+### 期間の違う掲示を足すとき
+
+休業の案内に相乗りさせず、<strong>部品を分ける</strong>（`PresentNotice` が例）。
+1つにまとめると、早く終わるほうが残ったまま、あるいは遅いほうが先に消える。
+部品の先頭のコメントに、掲示の内容・期間・取り下げる日・取り下げる対象を書く。
 
 ### 確かめ方
 
